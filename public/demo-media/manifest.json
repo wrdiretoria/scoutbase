@@ -1,0 +1,9 @@
+{
+  "environment": "demonstration-only",
+  "status": "awaiting-original-synthetic-photographs",
+  "profileIdPattern": "demo-atleta-01 through demo-atleta-60",
+  "slots": ["portrait", "training", "match", "skill", "team"],
+  "association": "Set the corresponding src/lib/demo-seed.ts profile.photos[slot] to a local /demo-media/ asset after receiving the approved synthetic image.",
+  "images": [],
+  "restrictions": ["No real children's photographs for fictitious identities", "No invented image URLs", "No production database writes"]
+}

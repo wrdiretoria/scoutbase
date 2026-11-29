@@ -1,0 +1,92 @@
+'use client'
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import CommunityIcon from '../feed/CommunityIcon'
+import { demoProfiles, demoPosts, demoOpportunities, demoCategories, demoPositions, demoRegions, demoPhoto, demoProfileById, demoRecommendations, type DemoProfile, type DemoPost } from '@/lib/demo-seed'
+import s from './demo.module.css'
+
+type State = { likes:string[]; follows:string[]; posts:DemoPost[]; applications:string[] }
+const key='meucraque:isolated-demo:v1'
+const empty:State={likes:[],follows:[],posts:[],applications:[]}
+const labels={atleta:'Atleta',treinador:'Treinador',scout:'Scout',projeto:'Projeto esportivo'}
+const subscribe=(callback:()=>void)=>{window.addEventListener('mc-demo',callback);window.addEventListener('storage',callback);return()=>{window.removeEventListener('mc-demo',callback);window.removeEventListener('storage',callback)}}
+const snapshot=()=>{try{return localStorage.getItem(key)||'{}'}catch{return '{}'}}
+function read(raw:string):State {try{const value=JSON.parse(raw);return {likes:Array.isArray(value.likes)?value.likes.filter((id:unknown)=>typeof id==='string'):[],follows:Array.isArray(value.follows)?value.follows.filter((id:unknown)=>typeof id==='string'):[],applications:Array.isArray(value.applications)?value.applications.filter((id:unknown)=>typeof id==='string'):[],posts:Array.isArray(value.posts)?value.posts.filter((post:DemoPost)=>post?.id?.startsWith('demo-local-')&&typeof post.body==='string'&&!!demoProfileById(post.authorId)):[]}}catch{return empty}}
+function write(state:State){try{localStorage.setItem(key,JSON.stringify(state));window.dispatchEvent(new Event('mc-demo'));return true}catch{return false}}
+function Portrait({person,large=false}:{person:DemoProfile;large?:boolean}){
+  const photo=demoPhoto(person)
+  return <div className={large?s.portraitLarge:s.portrait} data-role={person.role}>
+    {photo ? (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={photo} alt={'Imagem sintética demonstrativa de '+person.name} loading="lazy"/>
+    ) : <><CommunityIcon name={person.role==='projeto'?'club':'user'} size={large?80:44}/><span>{person.name.split(' ').map(word=>word[0]).slice(0,2).join('')}</span><small>Foto sintética em preparação</small></>}
+    <b>DEMO</b>
+  </div>
+}
+type Props={profileId?:string;view?:string;query?:string;category?:string;position?:string;region?:string}
+export default function DemoExperience({profileId,view='',query='',category='',position='',region=''}:Props){
+  const router=useRouter()
+  const raw=useSyncExternalStore(subscribe,snapshot,()=> '{}')
+  const state=useMemo(()=>read(raw),[raw])
+  const [scope,setScope]=useState('for-you')
+  const [shown,setShown]=useState(12)
+  const [text,setText]=useState('')
+  const [notice,setNotice]=useState('')
+  const sentinel=useRef<HTMLDivElement>(null)
+  const restoreY=useRef<number|null>(null)
+  const person=profileId?demoProfileById(profileId):null
+  const effectiveRegion=region||'RJ'
+  const homeKey='mc-demo-position:'+JSON.stringify([view,query,category,position,region])
+  const allPosts=useMemo(()=>[...state.posts,...demoPosts],[state.posts])
+  const posts=useMemo(()=>{
+    const filtered=allPosts.filter(post=>person?post.authorId===person.id:scope==='following'?state.follows.includes(post.authorId):scope==='clubs'?demoProfileById(post.authorId)?.role==='projeto':true)
+    if(scope==='for-you'&&!person) return [...filtered].sort((a,b)=>Number(state.follows.includes(b.authorId))-Number(state.follows.includes(a.authorId))||Number(demoProfileById(b.authorId)?.state===effectiveRegion)-Number(demoProfileById(a.authorId)?.state===effectiveRegion)||a.id.localeCompare(b.id))
+    return filtered
+  },[allPosts,person,scope,state.follows,effectiveRegion])
+  useEffect(()=>{
+    if(profileId) return
+    try{const saved=JSON.parse(sessionStorage.getItem(homeKey)||'null');if(saved){setShown(Math.max(12,Math.min(200,saved.shown||12)));setScope(['for-you','following','clubs','recent'].includes(saved.scope)?saved.scope:'for-you');restoreY.current=Math.max(0,Number(saved.y)||0)}}catch{}
+  },[homeKey,profileId])
+  useEffect(()=>{if(restoreY.current!==null){const y=restoreY.current;restoreY.current=null;requestAnimationFrame(()=>window.scrollTo(0,y))}},[shown,scope])
+  useEffect(()=>{const node=sentinel.current;if(!node||shown>=posts.length)return;const observer=new IntersectionObserver(entries=>{if(entries[0]?.isIntersecting)setShown(value=>Math.min(value+10,posts.length))},{rootMargin:'180px'});observer.observe(node);return()=>observer.disconnect()},[shown,posts.length])
+  function remember(){try{sessionStorage.setItem(homeKey,JSON.stringify({y:window.scrollY,shown,scope}))}catch{}}
+  function toggle(field:'likes'|'follows',id:string){const values=state[field];if(!write({...state,[field]:values.includes(id)?values.filter(value=>value!==id):[...values,id]}))setNotice('O navegador não permitiu salvar a simulação.')}
+  function shelf(title:string,people:DemoProfile[],href:string){return <section className={s.shelf}><div className={s.sectionHeading}><h2>{title}</h2><Link href={href}>Ver todos <CommunityIcon name="arrow" size={15}/></Link></div><div className={s.cards}>{people.slice(0,6).map(item=><Link href={'/demo/perfil/'+item.id} onClick={remember} key={item.id} className={s.card}><Portrait person={item}/><div><strong>{item.name}</strong><span>{item.role==='atleta'?item.category+' · '+item.position:labels[item.role]}</span><small>{item.city} · {item.state}</small></div></Link>)}</div></section>}
+  function opportunities(){return <section className={s.shelf}><div className={s.sectionHeading}><h2>Oportunidades demonstrativas</h2><Link href="/demo?view=oportunidades">Ver todas <CommunityIcon name="arrow" size={15}/></Link></div><div className={s.cards}>{demoOpportunities.map(item=><article key={item.id} className={s.opportunity}><span className={s.pitch}><CommunityIcon name="target" size={34}/><b>SIMULAÇÃO</b></span><h3>{item.title}</h3><p>{item.category} · {item.city} / {item.state}</p><button type="button" aria-pressed={state.applications.includes(item.id)} onClick={()=>{write({...state,applications:state.applications.includes(item.id)?state.applications.filter(id=>id!==item.id):[...state.applications,item.id]});setNotice('Interesse simulado apenas neste navegador. Nenhuma candidatura real foi enviada.')}}>{state.applications.includes(item.id)?'Interesse simulado ✓':'Simular interesse'}</button></article>)}</div></section>}
+  function postCard(post:DemoPost){const author=demoProfileById(post.authorId)!;const photo=demoPhoto(author,post.photoSlot);return <article className={s.post} key={post.id}><header><Link href={'/demo/perfil/'+author.id} onClick={remember} className={s.avatar} data-role={author.role}>{author.name.slice(0,1)}</Link><div><Link href={'/demo/perfil/'+author.id} onClick={remember}>{author.name}</Link><small>{author.role==='atleta'?author.position+' · '+author.category:labels[author.role]} · {author.state}</small></div><span>DEMO</span></header><p>{post.body}</p>{photo ? (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img className={s.postPhoto} src={photo} alt="Cena esportiva sintética demonstrativa" loading="lazy"/>
+    ) : <div className={s.mediaPlaceholder}><CommunityIcon name="video" size={30}/><strong>Mídia de treino demonstrativa</strong><span>Imagem sintética ainda não adicionada</span></div>}<footer><button type="button" aria-label={state.likes.includes(post.id)?'Remover curtida simulada':'Curtir publicação demonstrativa'} aria-pressed={state.likes.includes(post.id)} onClick={()=>toggle('likes',post.id)}><CommunityIcon name="heart"/>{post.likes+Number(state.likes.includes(post.id))}</button><button type="button" onClick={async()=>{try{await navigator.clipboard.writeText(window.location.origin+'/demo/perfil/'+author.id);setNotice('Link do perfil demonstrativo copiado.')}catch{setNotice('Não foi possível copiar o link.')}}}><CommunityIcon name="share"/>Compartilhar</button><small>Contadores fictícios</small></footer></article>}
+  const selectedRole=view==='treinadores'?'treinador':view==='scouts'?'scout':view==='projetos'?'projeto':'atleta'
+  const catalog=demoProfiles.filter(item=>item.role===selectedRole&&(view!=='feminino'||item.gender==='Feminino')&&(!query||(item.name+' '+item.position+' '+item.city+' '+item.state).toLocaleLowerCase('pt-BR').includes(query.toLocaleLowerCase('pt-BR')))&&(!category||item.category===category)&&(!position||item.position===position)&&(!region||item.state===region))
+  const isCatalog=!!view&&view!=='oportunidades'||!!query
+  return <main className={s.page}>
+    <div className={s.demoBar}><span>DEMONSTRAÇÃO · Perfis e números fictícios</span><button type="button" onClick={()=>{write(empty);sessionStorage.removeItem(homeKey);setShown(12);setNotice('Simulação reiniciada. Nenhum dado real foi alterado.')}}>Reiniciar</button></div>
+    <header className={s.header}><Link href="/demo" className={s.brand}>⚽ meu<strong>craque</strong></Link><div className={s.headerActions}><button type="button" aria-label="Notificações da demonstração" onClick={()=>setNotice(state.likes.length+' curtidas e '+state.follows.length+' perfis seguidos nesta simulação. Nenhuma notificação real.')}><CommunityIcon name="bell"/></button><button type="button" aria-label="Mensagens da demonstração" onClick={()=>setNotice('Mensagens reais estão desativadas nesta demonstração. As proteções de menores permanecem no site real.')}><CommunityIcon name="message"/></button></div><form action="/demo" className={s.search} role="search"><CommunityIcon name="search" size={19}/><input name="q" defaultValue={query} placeholder="Busque atletas e projetos demonstrativos" aria-label="Buscar na demonstração"/><input type="hidden" name="view" value={view||'atletas'}/><button type="submit">Buscar</button></form></header>
+    {notice&&<div className={s.notice} role="status"><span>{notice}</span><button type="button" aria-label="Fechar aviso" onClick={()=>setNotice('')}>×</button></div>}
+    <div className={s.layout}><aside className={s.left}><p>EXPLORE A DEMONSTRAÇÃO</p><Link href="/demo"><CommunityIcon name="home"/>Início</Link><Link href="/demo?view=atletas"><CommunityIcon name="user"/>Atletas · 60</Link><Link href="/demo?view=treinadores"><CommunityIcon name="trophy"/>Treinadores · 10</Link><Link href="/demo?view=scouts"><CommunityIcon name="scout"/>Scouts · 5</Link><Link href="/demo?view=projetos"><CommunityIcon name="club"/>Projetos · 5</Link><Link href="/demo?view=oportunidades"><CommunityIcon name="target"/>Oportunidades</Link><small>Ambiente sem conexão com o banco de usuários reais.</small></aside>
+      <div className={s.center}>{person ? <>
+        <button className={s.back} type="button" onClick={()=>{if(window.history.length>1)router.back();else router.push('/demo')}}>← Voltar à vitrine</button>
+        <section className={s.profile}><div className={s.profileTop}><Portrait person={person} large/><div><span className={s.tag}>PERFIL FICTÍCIO · {labels[person.role]}</span><h1>{person.name}</h1><p>{person.role==='atleta'?person.position+' · '+person.category+' · '+person.age+' anos':person.position}</p><p>{person.city} · {person.state}</p><div className={s.profileActions}><button type="button" aria-pressed={state.follows.includes(person.id)} onClick={()=>toggle('follows',person.id)}>{state.follows.includes(person.id)?'Seguindo na demo ✓':'Simular seguir'}</button>{person.age>=18&&<button type="button" onClick={()=>setNotice('Demonstração: nenhuma mensagem real será enviada.')}>Mensagem · demo</button>}</div></div></div><h2>Sobre {person.role==='atleta'?'o atleta':'o perfil'}</h2><p>{person.bio}</p><div className={s.skills}>{person.strengths.map(skill=><span key={skill}>{skill}</span>)}</div>{person.age<18&&<p className={s.safety}>Perfil fictício de menor de idade. Sem telefone, endereço, contato particular ou mensagens abertas.</p>}<small>Identificador da demonstração: {person.id}</small></section>
+        <section className={s.shelf}><div className={s.sectionHeading}><h2>Espaços de mídia</h2><span>5 fotos por perfil</span></div><div className={s.photoSlots}>{['Perfil','Treino','Jogo','Habilidade','Equipe'].map((label,index)=><div key={label}><CommunityIcon name="video"/><strong>{label}</strong><small>{demoPhoto(person,index)?'Imagem sintética associada':'Aguardando imagem sintética'}</small></div>)}</div></section>
+        <h2 className={s.feedTitle}>Publicações demonstrativas</h2>{posts.slice(0,shown).map(postCard)}
+      </> : <>
+        {!isCatalog&&view!=='oportunidades'&&<><section className={s.hero}><small>A VITRINE DO FUTEBOL DE BASE</small><h1>Seu talento<br/>em evidência.</h1><p>Conheça a experiência MeuCraque.</p><Link href="/demo?view=atletas">Explorar talentos <CommunityIcon name="arrow" size={18}/></Link></section><nav className={s.shortcuts} aria-label="Categorias demonstrativas">{[['atletas','Atletas','user'],['projetos','Projetos','club'],['treinadores','Treinadores','trophy'],['scouts','Scouts','scout'],['oportunidades','Oportunidades','target']].map(([value,label,icon])=><Link href={'/demo?view='+value} key={value}><span><CommunityIcon name={icon as 'user'|'club'|'trophy'|'scout'|'target'} size={27}/></span>{label}</Link>)}</nav>
+          {shelf('Novos talentos',demoProfiles.filter(item=>item.role==='atleta').slice(0,6),'/demo?view=atletas')}
+          {shelf('Atletas da sua região · '+effectiveRegion,demoRecommendations(effectiveRegion).filter(item=>item.state===effectiveRegion),'/demo?view=atletas&region='+effectiveRegion)}
+        </>}
+        {view==='oportunidades'?<><h1>Oportunidades · demo</h1><p className={s.muted}>Exemplos fictícios. Não existem vagas ou inscrições reais nesta área.</p>{opportunities()}</>:isCatalog?<>
+          <div className={s.sectionHeading}><h1>{selectedRole==='atleta'?'Explorar atletas':selectedRole==='treinador'?'Treinadores':selectedRole==='scout'?'Scouts':'Projetos esportivos'}</h1><span>{catalog.length} perfis fictícios</span></div><form action="/demo" className={s.filters}><input type="hidden" name="view" value={view||'atletas'}/><input name="q" defaultValue={query} aria-label="Nome, posição ou cidade" placeholder="Nome, posição ou cidade"/>{selectedRole==='atleta'&&<><select name="category" defaultValue={category} aria-label="Categoria"><option value="">Todas as categorias</option>{demoCategories.map(item=><option key={item}>{item}</option>)}</select><select name="position" defaultValue={position} aria-label="Posição"><option value="">Todas as posições</option>{demoPositions.map(item=><option key={item}>{item}</option>)}</select></>}<select name="region" defaultValue={region} aria-label="Região"><option value="">Todas as regiões</option>{demoRegions.map(([city,state])=><option value={state} key={state}>{city} / {state}</option>)}</select><button>Filtrar</button></form><div className={s.catalog}>{catalog.map(item=><Link href={'/demo/perfil/'+item.id} key={item.id} onClick={remember} className={s.card}><Portrait person={item}/><div><strong>{item.name}</strong><span>{item.role==='atleta'?item.category+' · '+item.position:labels[item.role]}</span><small>{item.city} · {item.state}</small></div></Link>)}</div>{catalog.length===0&&<p className={s.empty}>Nenhum perfil demonstrativo com esses filtros. Experimente outra combinação.</p>}
+        </>:<>
+          <div className={s.tabs} role="group" aria-label="Filtrar feed demonstrativo">{[['for-you','Para você'],['following','Seguindo'],['clubs','Projetos'],['recent','Recentes']].map(([value,label])=><button key={value} type="button" aria-pressed={scope===value} onClick={()=>{setScope(value);setShown(12)}}>{label}</button>)}</div>
+          <form id="postar" className={s.composer} onSubmit={event=>{event.preventDefault();if(!text.trim())return;const post:DemoPost={id:'demo-local-'+Date.now(),authorId:'demo-atleta-01',body:text.trim(),likes:0,photoSlot:1};if(write({...state,posts:[post,...state.posts]})){setText('');setScope('recent');setShown(12);setNotice('Publicação simulada salva apenas neste navegador.')}else setNotice('Não foi possível salvar a simulação.')}}><label htmlFor="demo-post">Experimente publicar · simulação</label><textarea id="demo-post" value={text} onChange={event=>setText(event.target.value)} placeholder="Conte como foi seu treino…" maxLength={500} rows={2}/><button disabled={!text.trim()}>Publicar na demo</button></form>
+          {posts.length===0&&<p className={s.empty}>Siga um perfil demonstrativo para acompanhar suas publicações aqui.</p>}
+          {posts.slice(0,shown).map((post,index)=><div key={post.id}>{postCard(post)}{index===2&&shelf('Futebol feminino',demoProfiles.filter(item=>item.role==='atleta'&&item.gender==='Feminino'),'/demo?view=feminino')}{index===7&&shelf('Conheça os treinadores',demoProfiles.filter(item=>item.role==='treinador'),'/demo?view=treinadores')}{index===10&&opportunities()}</div>)}
+        </>}
+      </>}
+      {!isCatalog&&view!=='oportunidades'&&<><div ref={sentinel} style={{height:1}}/>{shown<posts.length?<button type="button" className={s.more} onClick={()=>setShown(value=>Math.min(value+10,posts.length))}>Ver mais publicações</button>:posts.length>0&&<p className={s.muted}>Fim das publicações demonstrativas.</p>}</>}
+      </div><aside className={s.right}><section><span className={s.tag}>AMBIENTE DEMONSTRATIVO</span><h2>O futebol em um só lugar.</h2><p>60 atletas, 10 treinadores, 5 scouts, 5 projetos e 150 publicações fictícias.</p><p>As imagens sintéticas serão adicionadas após aprovação. Nenhuma foto de criança real foi usada para esses perfis.</p><Link href="/demo?view=atletas">Explorar a vitrine →</Link></section><section><h2>Descubra por categoria</h2>{demoCategories.map(item=><Link href={'/demo?view=atletas&category='+item} key={item}>{item}<CommunityIcon name="arrow" size={15}/></Link>)}</section></aside></div>
+    <nav className={s.dock} aria-label="Navegação da demonstração"><Link href="/demo"><CommunityIcon name="home"/>Início</Link><Link href="/demo?view=atletas"><CommunityIcon name="search"/>Explorar</Link><Link href="/demo#postar" className={s.dockPost}><span><CommunityIcon name="plus"/></span>Postar</Link><Link href="/demo?view=oportunidades"><CommunityIcon name="trophy"/>Chances</Link><Link href="/demo/perfil/demo-atleta-01"><CommunityIcon name="user"/>Perfil demo</Link></nav>
+  </main>
+}
