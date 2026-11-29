@@ -26,7 +26,10 @@ export default function LoggedHome({ user, role }: Props) {
     </div></header>
     <div className={styles.layout}>
       <aside className={styles.leftRail}>
-        <Link href="/perfil" className={styles.identity}>{user.avatarUrl ? <img src={user.avatarUrl} alt="" /> : <span className={styles.avatarFallback}>{initials}</span>}<strong>{user.nome}</strong><small>{roleLabel}</small><span className={styles.identityLink}>Ver meu perfil <CommunityIcon name="arrow" size={15}/></span></Link>
+        <Link href="/perfil" className={styles.identity}>{user.avatarUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={user.avatarUrl} alt="" width={68} height={68} decoding="async" />
+        ) : <span className={styles.avatarFallback}>{initials}</span>}<strong>{user.nome}</strong><small>{roleLabel}</small><span className={styles.identityLink}>Ver meu perfil <CommunityIcon name="arrow" size={15}/></span></Link>
         <nav className={styles.sideNav} aria-label="Navegação principal">{items.map(item=><Link key={item.href} href={item.href} aria-current={item.href==='/'?'page':undefined}><CommunityIcon name={item.icon}/>{item.label}</Link>)}
           <div className={styles.navDivider}/><Link href="/ranking"><CommunityIcon name="search"/>Explorar atletas</Link><Link href="/vagas"><CommunityIcon name="target"/>Oportunidades</Link><Link href="/treinadores"><CommunityIcon name="trophy"/>Treinadores</Link><Link href="/scouts"><CommunityIcon name="scout"/>Scouts</Link>
           <Link href="#feed-composer" className={styles.publish}><CommunityIcon name="plus"/>Publicar</Link>
@@ -43,7 +46,7 @@ export default function LoggedHome({ user, role }: Props) {
             <Link href="/scouts"><span><CommunityIcon name="scout" size={27}/></span>Scouts</Link>
           </nav>
         </div>
-        <OpportunitySpotlight mediaHref={mediaHref} trainer={trainer}/>
+        <OpportunitySpotlight mediaHref={mediaHref} trainer={trainer} athlete={athlete}/>
         <FeedCenter cardStyle={{}} currentUser={user} enhanced mediaHref={mediaHref}/>
       </div>
       <aside className={styles.rightRail}>
@@ -56,3 +59,4 @@ export default function LoggedHome({ user, role }: Props) {
     <nav className={styles.mobileDock} aria-label="Navegação principal">{items.map(item=><Link key={item.href} href={item.href} aria-current={item.href==='/'?'page':undefined}><CommunityIcon name={item.icon} size={24}/><span>{item.label}</span></Link>)}</nav>
   </main>
 }
+

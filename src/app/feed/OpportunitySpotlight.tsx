@@ -3,11 +3,11 @@ import { useState } from 'react'
 import Link from 'next/link'
 import CommunityIcon from './CommunityIcon'
 import styles from './LoggedHome.module.css'
-export default function OpportunitySpotlight({ mediaHref, trainer }: { mediaHref: string; trainer: boolean }) {
+export default function OpportunitySpotlight({ mediaHref, trainer, athlete }: { mediaHref: string; trainer: boolean; athlete: boolean }) {
   const [slide, setSlide] = useState(0)
   const slides = [
     { kicker:'SEU PRÓXIMO PASSO', title:'Oportunidades no futebol', text:'Explore peneiras e vagas publicadas na comunidade.', action:'Ver oportunidades', href:'/vagas' },
-    { kicker:trainer ? 'COMPARTILHE SUA EXPERIÊNCIA' : 'SEU FUTEBOL EM PRIMEIRO PLANO', title:trainer ? 'Mostre seu trabalho' : 'Mostre seu jogo', text:trainer ? 'Apresente sua metodologia e seus conteúdos no seu currículo.' : 'Reúna os links dos seus melhores lances em um só perfil.', action:trainer ? 'Atualizar currículo' : 'Adicionar meus lances', href:mediaHref },
+    { kicker:trainer ? 'COMPARTILHE SUA EXPERIÊNCIA' : athlete ? 'SEU FUTEBOL EM PRIMEIRO PLANO' : 'CONHEÇA A COMUNIDADE', title:trainer ? 'Mostre seu trabalho' : athlete ? 'Mostre seu jogo' : 'Encontre novos talentos', text:trainer ? 'Apresente sua metodologia e seus conteúdos no seu currículo.' : athlete ? 'Reúna os links dos seus melhores lances em um só perfil.' : 'Busque por categoria, posição e região e conheça o jogo de cada atleta.', action:trainer ? 'Atualizar currículo' : athlete ? 'Adicionar meus lances' : 'Explorar atletas', href:trainer || athlete ? mediaHref : '/ranking' },
   ]
   const current = slides[slide]
   return <section className={styles.spotlight} aria-label="Destaques do MeuCraque" aria-roledescription="carrossel">
@@ -18,3 +18,4 @@ export default function OpportunitySpotlight({ mediaHref, trainer }: { mediaHref
     <div className={styles.dots} aria-label="Escolher destaque">{slides.map((item,index)=><button type="button" key={item.href} onClick={()=>setSlide(index)} aria-label={item.title} aria-pressed={slide===index}><span /></button>)}</div>
   </section>
 }
+

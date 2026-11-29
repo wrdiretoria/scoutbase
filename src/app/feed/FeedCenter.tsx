@@ -156,7 +156,7 @@ function Composer({ onPosted, currentUser, mediaHref }: { onPosted: (post: FeedP
         </p>
       )}
       <div className="feedHomeComposerFooter">
-        {mediaHref ? <Link href={mediaHref} className="feedHomeMediaShortcut"><CommunityIcon name="video" size={18}/>Adicionar vídeos por link</Link> : (
+        {mediaHref ? <Link href={mediaHref} className="feedHomeMediaShortcut"><CommunityIcon name={mediaHref === '/perfil' ? 'user' : 'video'} size={18}/>{mediaHref === '/perfil' ? 'Atualizar meu perfil' : 'Adicionar vídeos por link'}</Link> : (
         <div className="feedHomeComposerTools" aria-label="Outras opções de publicação">
           <button type="button" disabled title="Publicação de imagem ainda não disponível" aria-label="Adicionar foto">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg><span>Foto</span>
@@ -290,10 +290,29 @@ function AuthenticatedFeedCenter({ cardStyle, currentUser, enhanced = false, med
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [filter, setFilter] = useState('recent')
+  const [following, setFollowing] = useState<string[] | null>(null)
+  const [followingError, setFollowingError] = useState(false)
+  const [followingAttempt, setFollowingAttempt] = useState(0)
   const sentinelRef = useRef<HTMLDivElement>(null)
   const loadingRef = useRef(false)
   const offsetRef = useRef(0)
   const hasMoreRef = useRef(true)
+
+  useEffect(() => {
+    if (filter !== 'following') return
+    const controller = new AbortController()
+    setFollowingError(false)
+    setFollowing(null)
+    fetch('/api/seguir', { signal: controller.signal, cache: 'no-store' })
+      .then(async response => {
+        if (!response.ok) throw new Error('Falha ao buscar perfis seguidos')
+        const data = await response.json() as { seguindo?: unknown }
+        if (!Array.isArray(data.seguindo) || data.seguindo.some(id => typeof id !== 'string')) throw new Error('Resposta inválida')
+        if (!controller.signal.aborted) setFollowing(data.seguindo)
+      })
+      .catch(() => { if (!controller.signal.aborted) setFollowingError(true) })
+    return () => controller.abort()
+  }, [filter, followingAttempt])
 
   const carregarMais = useCallback(async () => {
     if (loadingRef.current || !hasMoreRef.current) return
@@ -335,7 +354,9 @@ function AuthenticatedFeedCenter({ cardStyle, currentUser, enhanced = false, med
   function handlePosted(post: FeedPost) {
     setPosts(previous => [post, ...(previous ?? []).filter(item => item.id !== post.id)])
   }
-  const visiblePosts = (posts ?? []).filter(post => filter === 'recent' || post.author_type === filter)
+  const followingReady = filter !== 'following' || following !== null
+  const followedIds = new Set(following ?? [])
+  const visiblePosts = (posts ?? []).filter(post => filter === 'recent' || (filter === 'following' ? followedIds.has(post.author_id) : post.author_type === filter))
   const highlights = [...(posts ?? [])]
     .filter(post => urlSegura(post.media_url) && /\.(avif|gif|jpe?g|png|webp)(\?.*)?$/i.test(post.media_url))
     .sort((left,right) => right.reactionCount - left.reactionCount || Date.parse(right.created_at) - Date.parse(left.created_at))
@@ -354,17 +375,19 @@ function AuthenticatedFeedCenter({ cardStyle, currentUser, enhanced = false, med
       })}</div> : <div className="feedHomeDiscoveryEmpty"><CommunityIcon name="video" size={25}/><p>{posts === null ? 'Carregando os destaques da comunidade…' : 'Seu próximo lance começa no seu perfil.'}</p><Link href={mediaHref || '/perfil'}>Mostrar meu trabalho <span aria-hidden="true">›</span></Link></div>}
     </section>}
     {enhanced && <div className="feedHomeFilters" role="group" aria-label="Filtrar publicações carregadas">{[
-      ['recent','Recentes'], ['atleta','Atletas'], ['treinador','Treinadores'], ['clube','Clubes'], ['scout','Scouts'],
+      ['recent','Recentes'], ['following','Seguindo'], ['atleta','Atletas'], ['treinador','Treinadores'], ['clube','Clubes'], ['scout','Scouts'],
     ].map(([value,label])=><button type="button" key={value} aria-pressed={filter===value} onClick={()=>setFilter(value)}>{label}</button>)}</div>}
     <Composer onPosted={handlePosted} currentUser={currentUser} mediaHref={enhanced ? mediaHref : undefined}/>
     {posts === null && !error && (enhanced ? <div role="status" aria-label="Carregando publicações" className="feedHomeSkeleton" aria-live="polite"><span/><span/><span/><span/></div> : <p className="feedHomeLoading">Carregando feed…</p>)}
-    {posts !== null && visiblePosts.length === 0 && <div className="feedHomeEmpty"><p>{posts.length === 0 ? 'A comunidade ainda não publicou nada. Que tal ser o primeiro?' : 'Nenhuma publicação dessa categoria entre as carregadas.'}</p>{hasMore && <button type="button" disabled={loading} onClick={()=>void carregarMais()}>{loading ? 'Buscando…' : 'Buscar nas próximas publicações'}</button>}</div>}
+    {filter === 'following' && !followingReady && !followingError && <p className="feedHomeLoading" role="status">Buscando quem você segue…</p>}
+    {filter === 'following' && followingError && <div className="feedHomeError" role="alert">Não foi possível carregar quem você segue.<button type="button" onClick={()=>setFollowingAttempt(value=>value+1)}>Tentar novamente</button></div>}
+    {posts !== null && followingReady && visiblePosts.length === 0 && <div className="feedHomeEmpty"><p>{filter === 'following' ? following?.length === 0 ? 'Siga atletas e profissionais para acompanhar suas publicações aqui.' : hasMore ? 'Ainda não há publicações de quem você segue entre as carregadas.' : 'Quem você segue ainda não tem publicações neste feed.' : posts.length === 0 ? 'A comunidade ainda não publicou nada. Que tal ser o primeiro?' : 'Nenhuma publicação dessa categoria entre as carregadas.'}</p>{filter === 'following' && following?.length === 0 ? <Link href="/ranking">Encontrar pessoas para seguir</Link> : hasMore && <button type="button" disabled={loading} onClick={()=>void carregarMais()}>{loading ? 'Buscando…' : 'Buscar nas próximas publicações'}</button>}</div>}
     {visiblePosts.map(post=><PostCard key={post.id} post={post} onToggleLike={handleToggleLike} cardStyle={cardStyle} enhanced={enhanced}/>)}
     <div ref={sentinelRef} style={{ height:1 }}/>
     {error && <div className="feedHomeError" role="alert">{error}<button type="button" onClick={()=>void carregarMais()} disabled={loading}>Tentar novamente</button></div>}
     {loading && posts !== null && posts.length > 0 && <p className="feedHomeLoading">Carregando mais publicações…</p>}
     {!loading && hasMore && posts !== null && filter !== 'recent' && visiblePosts.length > 0 && <div className="feedHomeEmpty"><button type="button" onClick={()=>void carregarMais()}>Carregar mais publicações</button></div>}
-    {!hasMore && posts !== null && posts.length > 0 && <p className="feedHomeEnd">Você viu todas as publicações carregadas.</p>}
+    {!hasMore && followingReady && visiblePosts.length > 0 && <p className="feedHomeEnd">Você viu todas as publicações carregadas.</p>}
   </div>
 }
 
@@ -447,3 +470,4 @@ export default function FeedCenter({ cardStyle, currentUser, enhanced = false, m
 
   return <AuthenticatedFeedCenter cardStyle={cardStyle} currentUser={currentUser} enhanced={enhanced} mediaHref={mediaHref} />
 }
+
