@@ -6,10 +6,11 @@ import QuickConnectButton from './QuickConnectButton'
 import PwaInstallBanner from '@/components/IosPwaPrompt'
 import CommunityIcon, { type CommunityIconName } from './CommunityIcon'
 import OpportunitySpotlight from './OpportunitySpotlight'
+import DiscoveryShelves from './DiscoveryShelves'
 import styles from './LoggedHome.module.css'
 
-type Props = { user: { id: string; nome: string; avatarUrl: string | null }; role: string | undefined }
-export default function LoggedHome({ user, role }: Props) {
+type Props = { user: { id: string; nome: string; avatarUrl: string | null }; role: string | undefined; city?: string }
+export default function LoggedHome({ user, role, city }: Props) {
   const athlete = role === 'atleta'
   const trainer = role === 'treinador'
   const journey = athlete ? '/atleta/evolucao' : trainer ? '/treinador/caminhada' : null
@@ -38,15 +39,16 @@ export default function LoggedHome({ user, role }: Props) {
       </aside>
       <div className={styles.center}>
         <PwaInstallBanner/>
+        <OpportunitySpotlight mediaHref={mediaHref} trainer={trainer} athlete={athlete}/>
         <div className={styles.storyBand}><div className={styles.storyArea}><FeedStories compact user={{id:user.id,name:user.nome,avatarUrl:user.avatarUrl}}/></div>
           <nav className={styles.quickCircles} aria-label="Descobrir na comunidade">
-            <a href="#destaques"><span><CommunityIcon name="trophy" size={27}/></span>Destaques</a>
-            <Link href={trainer?'/treinador/avaliar':athlete?'/atleta/historico':'/treinadores'}><span><CommunityIcon name="target" size={27}/></span>Avaliações</Link>
-            <Link href="/vagas"><span><CommunityIcon name="club" size={27}/></span>Oportunidades</Link>
+            <Link href="/ranking"><span><CommunityIcon name="user" size={27}/></span>Atletas</Link>
+            <Link href="/treinadores"><span><CommunityIcon name="trophy" size={27}/></span>Treinadores</Link>
             <Link href="/scouts"><span><CommunityIcon name="scout" size={27}/></span>Scouts</Link>
+            <Link href="/vagas"><span><CommunityIcon name="club" size={27}/></span>Oportunidades</Link>
           </nav>
         </div>
-        <OpportunitySpotlight mediaHref={mediaHref} trainer={trainer} athlete={athlete}/>
+        <DiscoveryShelves city={city}/>
         <FeedCenter cardStyle={{}} currentUser={user} enhanced mediaHref={mediaHref}/>
       </div>
       <aside className={styles.rightRail}>

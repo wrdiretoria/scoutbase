@@ -55,7 +55,7 @@ export default async function FeedPage() {
   const perfil = '/perfil'
   const signInHref = '/login?next=%2Fperfil'
 
-  if (user) return <LoggedHome user={{ id: user.id, nome, avatarUrl: avatar }} role={tipo} />
+  if (user) return <LoggedHome user={{ id: user.id, nome, avatarUrl: avatar }} role={tipo} city={typeof user.user_metadata?.cidade === 'string' ? user.user_metadata.cidade : ''} />
 
   return <PublicHome user={null} tipo={tipo} nome={nome} avatar={avatar} perfil={perfil} signInHref={signInHref}/>
 }
