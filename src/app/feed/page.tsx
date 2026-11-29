@@ -57,6 +57,10 @@ export default async function FeedPage() {
 
   if (user) return <LoggedHome user={{ id: user.id, nome, avatarUrl: avatar }} role={tipo} />
 
+  return <PublicHome user={null} tipo={tipo} nome={nome} avatar={avatar} perfil={perfil} signInHref={signInHref}/>
+}
+
+function PublicHome({ user, tipo, nome, avatar, perfil, signInHref }: { user: { id: string } | null; tipo: string | undefined; nome: string; avatar: string | null; perfil: string; signInHref: string }) {
   return (
     <main className={`mc-screen ${styles.page}`}>
       <div className={styles.shell}>
@@ -162,3 +166,4 @@ export default async function FeedPage() {
     </main>
   )
 }
+

@@ -5,6 +5,7 @@
   font-family:var(--font-dm-sans),Arial,sans-serif;
 }
 .page * { box-sizing:border-box; }
+.page :global(.feedHomeFeedHint) { color:#a9b8c7; font-size:12px; line-height:1.5; margin:-5px 0 0; }
 .page a { color:inherit; }
 .header { position:sticky; top:0; z-index:40; background:#080f18ed; backdrop-filter:blur(22px); border-bottom:1px solid var(--line); }
 .headerInner { width:min(1320px,100%); min-height:82px; padding:12px 24px; margin:auto; display:flex; align-items:center; justify-content:space-between; gap:32px; }

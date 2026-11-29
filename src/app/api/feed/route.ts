@@ -7,19 +7,9 @@
  */
 import { NextRequest, NextResponse } from 'next/server'
 import { createServerClient, createAdminClient } from '@/lib/supabase'
+import { readFeedPage, readDailyHighlights, scopes, type FeedRow } from '@/lib/feed-pagination'
 
 const AUTHOR_TYPES_VALIDOS = ['atleta', 'treinador', 'scout', 'clube']
-
-type FeedPostRow = {
-  id: string
-  author_id: string
-  author_type: string
-  type: string
-  body: string
-  media_url: string | null
-  opportunity_id: string | null
-  created_at: string
-}
 
 export async function GET(req: NextRequest) {
   try {
@@ -30,20 +20,23 @@ export async function GET(req: NextRequest) {
     const offset = Math.max(parseInt(req.nextUrl.searchParams.get('offset') ?? '0', 10) || 0, 0)
     const limit  = Math.min(Math.max(parseInt(req.nextUrl.searchParams.get('limit') ?? '10', 10) || 10, 1), 30)
 
+    const scope = req.nextUrl.searchParams.get('scope') ?? 'recent'
+    if (!scopes.includes(scope)) return NextResponse.json({ error: 'Filtro inválido.' }, { status: 400 })
     const admin = createAdminClient()
-
-    const { data: posts, error, count } = await admin
-      .from('feed_posts')
-      .select('id, author_id, author_type, type, body, media_url, opportunity_id, created_at', { count: 'exact' })
-      .order('created_at', { ascending: false })
-      .range(offset, offset + limit - 1)
-
-    if (error) {
-      console.error('[feed] GET', error)
-      return NextResponse.json({ error: 'Erro ao buscar o feed.' }, { status: 500 })
+    let rows: FeedRow[]
+    let hasMore = false
+    let nextCursor: string | null = null
+    let followingCount = 0
+    if (scope === 'highlights') rows = await readDailyHighlights(admin)
+    else {
+      try {
+        const page = await readFeedPage(admin, user.id, scope, limit, req.nextUrl.searchParams.get('cursor'), offset)
+        ;({ rows, hasMore, nextCursor, followingCount } = page)
+      } catch (error) {
+        if (error instanceof Error && error.message === 'Cursor inválido') return NextResponse.json({ error: 'Cursor inválido.' }, { status: 400 })
+        throw error
+      }
     }
-
-    const rows = (posts ?? []) as FeedPostRow[]
 
     const autorIds = Array.from(new Set(rows.map(p => p.author_id)))
     const opportunityIds = Array.from(new Set(rows.map(p => p.opportunity_id).filter((v): v is string => !!v)))
@@ -87,8 +80,8 @@ export async function GET(req: NextRequest) {
         commentCount:    comentariosPorPost.get(p.id) ?? 0,
         reactedByMe:     reagidosPeloUsuario.has(p.id),
       })),
-      hasMore: offset + limit < (count ?? 0),
-    })
+      hasMore, nextCursor, followingCount,
+    }, { headers: { 'Cache-Control': 'private, no-store' } })
   } catch (err) {
     console.error('[feed] GET unexpected', err)
     return NextResponse.json({ error: 'Erro interno.' }, { status: 500 })
@@ -139,3 +132,4 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Erro interno.' }, { status: 500 })
   }
 }
+

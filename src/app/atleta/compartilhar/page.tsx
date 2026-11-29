@@ -319,7 +319,7 @@ function CompartilharContent() {
               <canvas ref={canvasRef} style={{ display: 'block', width: '100%', height: 'auto', opacity: canvasReady ? 1 : 0, transition: 'opacity .35s ease' }} />
               {!canvasReady && (
                 <div style={{ position: 'absolute', inset: 0, background: '#080f0a', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '10px', minHeight: '220px' }}>
-                  <div style={{ width: 30, height: 30, borderRadius: '50%', border: '2.5px solid rgba(0,255,136,0.3)', borderTopcolor: 'var(--mc-accent)', animation: 'cardSpin .7s linear infinite' }} />
+                  <div style={{ width: 30, height: 30, borderRadius: '50%', border: '2.5px solid rgba(0,255,136,0.3)', borderTopColor: 'var(--mc-accent)', animation: 'cardSpin .7s linear infinite' }} />
                   <style>{`@keyframes cardSpin { to { transform: rotate(360deg) } }`}</style>
                   <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.25)', fontFamily: 'system-ui' }}>Gerando card…</p>
                 </div>

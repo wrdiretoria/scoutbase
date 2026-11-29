@@ -2333,7 +2333,7 @@ export default function AtletaPerfilPage() {
   return (
     <Suspense fallback={
       <main className="mc-screen" style={{ background:'#020d04', minHeight:'100dvh', display:'flex', alignItems:'center', justifyContent:'center' }}>
-        <div style={{ width:40, height:40, borderRadius:'50%', border:'3px solid rgba(0,255,136,0.15)', borderTopcolor: 'var(--mc-accent)', animation:'spin .8s linear infinite' }} />
+        <div style={{ width:40, height:40, borderRadius:'50%', border:'3px solid rgba(0,255,136,0.15)', borderTopColor: 'var(--mc-accent)', animation:'spin .8s linear infinite' }} />
         <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
       </main>
     }>

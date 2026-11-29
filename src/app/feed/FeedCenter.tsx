@@ -284,110 +284,116 @@ function PostCard({ post, onToggleLike, cardStyle, enhanced = false }: {
   )
 }
 
-function AuthenticatedFeedCenter({ cardStyle, currentUser, enhanced = false, mediaHref }: { cardStyle: CSSProperties; currentUser: Autor; enhanced?: boolean; mediaHref?: string }) {
+function PagedFeed({ scope, cardStyle, enhanced, onReaction }: { scope: string; cardStyle: CSSProperties; enhanced: boolean; onReaction: (id: string, liked: boolean, count: number) => void }) {
   const [posts, setPosts] = useState<FeedPost[] | null>(null)
   const [hasMore, setHasMore] = useState(true)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const [filter, setFilter] = useState('recent')
-  const [following, setFollowing] = useState<string[] | null>(null)
-  const [followingError, setFollowingError] = useState(false)
-  const [followingAttempt, setFollowingAttempt] = useState(0)
   const sentinelRef = useRef<HTMLDivElement>(null)
-  const loadingRef = useRef(false)
-  const offsetRef = useRef(0)
+  const inFlight = useRef<AbortController | null>(null)
+  const cursorRef = useRef<string | null>(null)
   const hasMoreRef = useRef(true)
 
-  useEffect(() => {
-    if (filter !== 'following') return
+  const load = useCallback(async () => {
+    if (inFlight.current || !hasMoreRef.current) return
     const controller = new AbortController()
-    setFollowingError(false)
-    setFollowing(null)
-    fetch('/api/seguir', { signal: controller.signal, cache: 'no-store' })
-      .then(async response => {
-        if (!response.ok) throw new Error('Falha ao buscar perfis seguidos')
-        const data = await response.json() as { seguindo?: unknown }
-        if (!Array.isArray(data.seguindo) || data.seguindo.some(id => typeof id !== 'string')) throw new Error('Resposta inválida')
-        if (!controller.signal.aborted) setFollowing(data.seguindo)
-      })
-      .catch(() => { if (!controller.signal.aborted) setFollowingError(true) })
-    return () => controller.abort()
-  }, [filter, followingAttempt])
-
-  const carregarMais = useCallback(async () => {
-    if (loadingRef.current || !hasMoreRef.current) return
-    loadingRef.current = true
+    inFlight.current = controller
     setLoading(true)
     setError('')
     try {
-      const response = await fetch(`/api/feed?offset=${offsetRef.current}&limit=${LIMIT}`)
+      const params = new URLSearchParams({ scope, limit: String(LIMIT) })
+      if (cursorRef.current) params.set('cursor', cursorRef.current)
+      const response = await fetch('/api/feed?' + params, { signal: controller.signal, cache: 'no-store' })
       if (!response.ok) throw new Error('Falha no feed')
-      const data = await response.json() as { posts?: FeedPost[]; hasMore?: boolean }
-      if (!Array.isArray(data.posts)) throw new Error('Resposta inválida')
-      const incoming = data.posts
+      const data = await response.json() as { posts: FeedPost[]; hasMore: boolean; nextCursor: string | null }
+      if (!Array.isArray(data.posts) || (data.hasMore && typeof data.nextCursor !== 'string')) throw new Error('Resposta inválida')
+      if (controller.signal.aborted) return
       setPosts(previous => {
         const byId = new Map((previous ?? []).map(post => [post.id, post]))
-        for (const post of incoming) if (!byId.has(post.id)) byId.set(post.id, post)
+        for (const post of data.posts) if (!byId.has(post.id)) byId.set(post.id, post)
         return [...byId.values()]
       })
-      offsetRef.current += LIMIT
+      cursorRef.current = data.nextCursor
       hasMoreRef.current = data.hasMore === true
       setHasMore(hasMoreRef.current)
-    } catch { setError('Não foi possível carregar as publicações. Tente novamente.') }
-    finally { loadingRef.current = false; setLoading(false) }
-  }, [])
+    } catch {
+      if (!controller.signal.aborted) setError('Não foi possível carregar as publicações. Tente novamente.')
+    } finally {
+      if (inFlight.current === controller) { inFlight.current = null; setLoading(false) }
+    }
+  }, [scope])
 
-  useEffect(() => { void carregarMais() }, [carregarMais])
+  useEffect(() => {
+    void load()
+    return () => { inFlight.current?.abort(); inFlight.current = null }
+  }, [load])
   useEffect(() => {
     const node = sentinelRef.current
-    if (!node || error || posts === null || !hasMore || filter !== 'recent') return
-    const observer = new IntersectionObserver(entries => {
-      if (entries[0]?.isIntersecting) void carregarMais()
-    }, { rootMargin: '200px' })
+    if (!node || error || posts === null || !hasMore) return
+    const observer = new IntersectionObserver(entries => { if (entries[0]?.isIntersecting) void load() }, { rootMargin: '200px' })
     observer.observe(node)
     return () => observer.disconnect()
-  }, [carregarMais, error, posts, hasMore, filter])
+  }, [load, error, posts, hasMore])
 
-  function handleToggleLike(id: string, liked: boolean, reactionCount: number) {
-    setPosts(previous => previous?.map(post => post.id === id ? { ...post, reactedByMe: liked, reactionCount } : post) ?? previous)
+  function toggleLike(id: string, liked: boolean, count: number) {
+    setPosts(previous => previous?.map(post => post.id === id ? { ...post, reactedByMe: liked, reactionCount: count } : post) ?? previous)
+    onReaction(id, liked, count)
   }
-  function handlePosted(post: FeedPost) {
-    setPosts(previous => [post, ...(previous ?? []).filter(item => item.id !== post.id)])
-  }
-  const followingReady = filter !== 'following' || following !== null
-  const followedIds = new Set(following ?? [])
-  const visiblePosts = (posts ?? []).filter(post => filter === 'recent' || (filter === 'following' ? followedIds.has(post.author_id) : post.author_type === filter))
-  const highlights = [...(posts ?? [])]
-    .filter(post => urlSegura(post.media_url) && /\.(avif|gif|jpe?g|png|webp)(\?.*)?$/i.test(post.media_url))
-    .sort((left,right) => right.reactionCount - left.reactionCount || Date.parse(right.created_at) - Date.parse(left.created_at))
-    .slice(0, 3)
+  return <>
+    {posts === null && !error && <div role="status" aria-label="Carregando publicações" className="feedHomeSkeleton"><span/><span/><span/><span/></div>}
+    {posts !== null && posts.length === 0 && <div className="feedHomeEmpty">
+      <p>{scope === 'following' ? 'Ainda não há publicações de quem você segue. Encontre atletas e profissionais para acompanhar.' : scope === 'for-you' ? 'Novas descobertas aparecerão aqui. Explore os perfis da comunidade ou veja as publicações recentes.' : scope === 'recent' ? 'A comunidade ainda não publicou nada. Que tal ser o primeiro?' : 'Ainda não há publicações nesta categoria.'}</p>
+      <Link href="/ranking">Explorar atletas</Link>
+    </div>}
+    {(posts ?? []).map(post => <PostCard key={post.id} post={post} onToggleLike={toggleLike} cardStyle={cardStyle} enhanced={enhanced}/>)}
+    <div ref={sentinelRef} style={{ height: 1 }}/>
+    {error && <div className="feedHomeError" role="alert">{error}<button type="button" onClick={()=>void load()} disabled={loading}>Tentar novamente</button></div>}
+    {loading && posts !== null && posts.length > 0 && <p className="feedHomeLoading" role="status">Carregando mais publicações…</p>}
+    {!loading && !error && hasMore && posts !== null && <div className="feedHomeEmpty"><button type="button" onClick={()=>void load()}>Carregar mais publicações</button></div>}
+    {!hasMore && posts !== null && posts.length > 0 && <p className="feedHomeEnd">Você chegou ao fim das publicações deste feed.</p>}
+  </>
+}
 
+function AuthenticatedFeedCenter({ cardStyle, currentUser, enhanced = false, mediaHref }: { cardStyle: CSSProperties; currentUser: Autor; enhanced?: boolean; mediaHref?: string }) {
+  const [filter, setFilter] = useState(enhanced ? 'for-you' : 'recent')
+  const [revision, setRevision] = useState(0)
+  const [highlights, setHighlights] = useState<FeedPost[] | null>(null)
+  const [highlightError, setHighlightError] = useState(false)
+  const [highlightRetry, setHighlightRetry] = useState(0)
+  useEffect(() => {
+    if (!enhanced) return
+    const controller = new AbortController()
+    setHighlightError(false)
+    fetch('/api/feed?scope=highlights', { signal: controller.signal, cache: 'no-store' })
+      .then(async response => {
+        if (!response.ok) throw new Error('Falha nos destaques')
+        const data = await response.json() as { posts?: FeedPost[] }
+        if (!Array.isArray(data.posts)) throw new Error('Resposta inválida')
+        if (!controller.signal.aborted) setHighlights(data.posts)
+      }).catch(() => { if (!controller.signal.aborted) setHighlightError(true) })
+    return () => controller.abort()
+  }, [enhanced, revision, highlightRetry])
+  const updateReaction = useCallback((id: string, liked: boolean, count: number) => {
+    setHighlights(previous => previous?.map(post => post.id === id ? { ...post, reactedByMe: liked, reactionCount: count } : post) ?? previous)
+  }, [])
   return <div className="feedHomeStream">
-    {enhanced && <section id="destaques" className="feedHomeDiscovery" aria-label="Destaques da comunidade">
-      <div className="feedHomeSectionHeading"><h2>Em destaque <span aria-hidden="true">⚡</span></h2><Link href="/ranking">Explorar atletas</Link></div>
-      {highlights.length > 0 ? <div className="feedHomeHighlights">{highlights.map(post => {
-        const href = post.author_type === 'treinador' ? '/treinador/' + post.author_id : post.author_type === 'atleta' ? '/jogador/' + post.author_id : '#post-' + post.id
+    {enhanced && <section id="destaques" className="feedHomeDiscovery" aria-label="Destaques de hoje">
+      <div className="feedHomeSectionHeading"><h2>Destaques de hoje <span aria-hidden="true">⚡</span></h2><Link href="/ranking">Explorar atletas</Link></div>
+      {highlightError ? <div role="alert" className="feedHomeError">Não foi possível carregar os destaques.<button type="button" onClick={()=>setHighlightRetry(value=>value+1)}>Tentar novamente</button></div> : highlights && highlights.length > 0 ? <div className="feedHomeHighlights">{highlights.map(post => {
+        const href = post.author_type === 'treinador' ? '/treinador/' + post.author_id : post.author_type === 'atleta' ? '/jogador/' + post.author_id : '/ranking?q=' + encodeURIComponent(post.author?.nome || '')
         return <Link href={href} className="feedHomeHighlight" key={post.id}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={post.media_url!} alt={post.author?.nome || 'Publicação da comunidade'} loading="lazy" decoding="async"/>
-          <strong>{post.author?.nome || 'Comunidade'}</strong><span>{post.reactionCount > 0 ? post.reactionCount + (post.reactionCount === 1 ? ' curtida' : ' curtidas') : AUTOR_LABEL[post.author_type] || 'Novo na comunidade'}</span>
+          <strong>{post.author?.nome || 'Comunidade'}</strong><span>{post.reactionCount > 0 ? post.reactionCount + (post.reactionCount === 1 ? ' curtida' : ' curtidas') : AUTOR_LABEL[post.author_type] || 'Comunidade'}</span>
         </Link>
-      })}</div> : <div className="feedHomeDiscoveryEmpty"><CommunityIcon name="video" size={25}/><p>{posts === null ? 'Carregando os destaques da comunidade…' : 'Seu próximo lance começa no seu perfil.'}</p><Link href={mediaHref || '/perfil'}>Mostrar meu trabalho <span aria-hidden="true">›</span></Link></div>}
+      })}</div> : <div className="feedHomeDiscoveryEmpty"><CommunityIcon name="video" size={25}/><p>{highlights === null ? 'Carregando os destaques de hoje…' : 'Quem vai mostrar seu futebol hoje?'}</p>{highlights !== null && <Link href={mediaHref || '/perfil'}>{mediaHref === '/perfil' ? 'Atualizar minha ficha' : 'Mostrar meu trabalho'} <span aria-hidden="true">›</span></Link>}</div>}
     </section>}
-    {enhanced && <div className="feedHomeFilters" role="group" aria-label="Filtrar publicações carregadas">{[
-      ['recent','Recentes'], ['following','Seguindo'], ['atleta','Atletas'], ['treinador','Treinadores'], ['clube','Clubes'], ['scout','Scouts'],
+    {enhanced && <div className="feedHomeFilters" role="group" aria-label="Filtrar publicações">{[
+      ['for-you','Para você'], ['recent','Recentes'], ['following','Seguindo'], ['atleta','Atletas'], ['treinador','Treinadores'], ['clube','Clubes'], ['scout','Scouts'],
     ].map(([value,label])=><button type="button" key={value} aria-pressed={filter===value} onClick={()=>setFilter(value)}>{label}</button>)}</div>}
-    <Composer onPosted={handlePosted} currentUser={currentUser} mediaHref={enhanced ? mediaHref : undefined}/>
-    {posts === null && !error && (enhanced ? <div role="status" aria-label="Carregando publicações" className="feedHomeSkeleton" aria-live="polite"><span/><span/><span/><span/></div> : <p className="feedHomeLoading">Carregando feed…</p>)}
-    {filter === 'following' && !followingReady && !followingError && <p className="feedHomeLoading" role="status">Buscando quem você segue…</p>}
-    {filter === 'following' && followingError && <div className="feedHomeError" role="alert">Não foi possível carregar quem você segue.<button type="button" onClick={()=>setFollowingAttempt(value=>value+1)}>Tentar novamente</button></div>}
-    {posts !== null && followingReady && visiblePosts.length === 0 && <div className="feedHomeEmpty"><p>{filter === 'following' ? following?.length === 0 ? 'Siga atletas e profissionais para acompanhar suas publicações aqui.' : hasMore ? 'Ainda não há publicações de quem você segue entre as carregadas.' : 'Quem você segue ainda não tem publicações neste feed.' : posts.length === 0 ? 'A comunidade ainda não publicou nada. Que tal ser o primeiro?' : 'Nenhuma publicação dessa categoria entre as carregadas.'}</p>{filter === 'following' && following?.length === 0 ? <Link href="/ranking">Encontrar pessoas para seguir</Link> : hasMore && <button type="button" disabled={loading} onClick={()=>void carregarMais()}>{loading ? 'Buscando…' : 'Buscar nas próximas publicações'}</button>}</div>}
-    {visiblePosts.map(post=><PostCard key={post.id} post={post} onToggleLike={handleToggleLike} cardStyle={cardStyle} enhanced={enhanced}/>)}
-    <div ref={sentinelRef} style={{ height:1 }}/>
-    {error && <div className="feedHomeError" role="alert">{error}<button type="button" onClick={()=>void carregarMais()} disabled={loading}>Tentar novamente</button></div>}
-    {loading && posts !== null && posts.length > 0 && <p className="feedHomeLoading">Carregando mais publicações…</p>}
-    {!loading && hasMore && posts !== null && filter !== 'recent' && visiblePosts.length > 0 && <div className="feedHomeEmpty"><button type="button" onClick={()=>void carregarMais()}>Carregar mais publicações</button></div>}
-    {!hasMore && followingReady && visiblePosts.length > 0 && <p className="feedHomeEnd">Você viu todas as publicações carregadas.</p>}
+    {enhanced && filter === 'for-you' && <p className="feedHomeFeedHint">Quem você segue e novas descobertas da comunidade.</p>}
+    <Composer onPosted={()=>{setFilter('recent');setRevision(value=>value+1)}} currentUser={currentUser} mediaHref={enhanced ? mediaHref : undefined}/>
+    <PagedFeed key={filter + ':' + revision} scope={filter} cardStyle={cardStyle} enhanced={enhanced} onReaction={updateReaction}/>
   </div>
 }
 
