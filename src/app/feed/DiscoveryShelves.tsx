@@ -16,7 +16,10 @@ export default function DiscoveryShelves({ city = '' }: { city?: string }) {
         const data = await response.json() as { events?: Talent[] }
         if (!Array.isArray(data.events)) throw new Error('Resposta inválida')
         const unique = new Map<string, Talent>()
-        for (const item of [...data.events].sort((a,b)=>Date.parse(b.ts)-Date.parse(a.ts))) if (!unique.has(item.atletaId)) unique.set(item.atletaId,item)
+        for (const item of [...data.events].sort((a,b)=>Date.parse(b.ts)-Date.parse(a.ts))) {
+          if (!item.nome?.trim() || item.nome.trim() === 'Atleta' || !item.atletaId) continue
+          if (!unique.has(item.atletaId)) unique.set(item.atletaId,item)
+        }
         if (!controller.signal.aborted) setTalents([...unique.values()].slice(0,8))
       }).catch(()=>{if(!controller.signal.aborted){setTalents([]);setFailed(true)}})
     return ()=>controller.abort()
