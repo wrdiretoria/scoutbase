@@ -337,7 +337,7 @@ function AuthenticatedFeedCenter({ cardStyle, currentUser, enhanced = false, med
   }
   const visiblePosts = (posts ?? []).filter(post => filter === 'recent' || post.author_type === filter)
   const highlights = [...(posts ?? [])]
-    .filter(post => urlSegura(post.media_url) && /\\.(avif|gif|jpe?g|png|webp)(\\?.*)?$/i.test(post.media_url))
+    .filter(post => urlSegura(post.media_url) && /\.(avif|gif|jpe?g|png|webp)(\?.*)?$/i.test(post.media_url))
     .sort((left,right) => right.reactionCount - left.reactionCount || Date.parse(right.created_at) - Date.parse(left.created_at))
     .slice(0, 3)
 

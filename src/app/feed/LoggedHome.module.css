@@ -39,7 +39,7 @@
 .quickCircles a { display:flex; align-items:center; flex-direction:column; gap:8px; flex:0 0 74px; font-size:11px; text-decoration:none; color:#dbe4ee; white-space:nowrap; }
 .quickCircles a > span { display:grid; place-items:center; width:64px; height:64px; border:2px solid #4efb9b; border-radius:50%; background:linear-gradient(145deg,#122331,#071017); color:#f4f7fb; }
 .spotlight { position:relative; isolation:isolate; min-height:260px; border-radius:20px; overflow:hidden; border:1px solid #314854; background:#071923; margin-bottom:24px; }
-.spotlightPhoto { position:absolute; inset:0; z-index:-2; background:url('/images/hero-player-faithful.png') right 27%/auto 145% no-repeat; opacity:.9; }
+.spotlightPhoto { position:absolute; inset:0; z-index:-2; background:url('/images/hero-player-faithful.png') left 27%/auto 145% no-repeat; opacity:.9; transform:scaleX(-1); }
 .spotlight:after { content:''; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,#07121df5 0%,#07121ddd 37%,#07121d42 78%),linear-gradient(0deg,#07121d80,transparent); }
 .spotlightCopy { padding:28px; max-width:77%; }
 .spotlightCopy small,.eyebrow { color:var(--green); font-size:10px; letter-spacing:.12em; font-weight:800; }
@@ -136,7 +136,7 @@
   .spotlightCopy h1 { font-size:27px; max-width:230px; }
   .spotlightCopy p { max-width:200px; font-size:12px; margin-bottom:15px; }
   .spotlightCopy a { padding:10px 14px; min-height:40px; gap:10px; font-size:12px; }
-  .spotlightPhoto { background-size:auto 130%; background-position:76% 25%; }
+  .spotlightPhoto { background-size:auto 130%; background-position:12% 25%; }
   .page :global(.feedHomeStream) { gap:14px; }
   .page :global(.feedHomePost) { padding:14px; border-radius:15px; }
   .page :global(.feedHomePostHeader) { gap:10px; margin-bottom:12px; }
@@ -156,3 +156,4 @@
   .mobileDock a[aria-current] { color:var(--green); }
 }
 @media (max-width:375px) { .brand { font-size:23px; } .headerActions { gap:0; } .headerActions > a { min-width:33px; } .spotlightCopy { max-width:88%; } }
+
