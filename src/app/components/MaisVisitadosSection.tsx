@@ -1,4 +1,4 @@
-import { createAdminClient } from '@/lib/supabase'
+import { createPublicAdminClient } from '@/lib/supabase'
 import { fetchOvrMapByUuid } from '@/lib/ovr'
 import { formatNome } from '@/lib/formatNome'
 import LoadMoreCardsRow from './LoadMoreCardsRow'
@@ -10,7 +10,7 @@ export const revalidate = 120
 const LIMIT = 8
 
 export default async function MaisVisitadosSection() {
-  const admin = createAdminClient()
+  const admin = createPublicAdminClient()
 
   const [visitasRes, profilesRes, ovrByUuid] = await Promise.all([
     admin.from('visitas').select('atleta_id'),

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createAdminClient, createServerClient } from '@/lib/supabase'
+import { createPublicAdminClient, createServerClient, createAdminClient } from '@/lib/supabase'
 import { getNetworkIds } from '@/lib/network'
 import { STORY_LIFETIME_MS, STORY_BUCKET, STORY_MAX_BYTES, STORY_TYPES, matchesStorySignature } from '@/lib/feed-stories'
 export const runtime = 'nodejs'
@@ -9,7 +9,7 @@ export async function GET() {
   try {
     const client = await createServerClient()
     const { data: { user } } = await client.auth.getUser()
-    const admin = createAdminClient()
+    const admin = createPublicAdminClient()
     const { data: curriculumPosts, error: curriculumError } = await admin.from('feed_posts')
       .select('id,author_id,author_type,body,created_at').in('author_type', ['atleta', 'treinador', 'scout', 'clube']).eq('type', 'update')
       .in('body', ['Atualizou o currículo de treinador.', 'Criou o perfil institucional.', 'Atualizou o perfil institucional.', 'Atualizou a foto de perfil.'])

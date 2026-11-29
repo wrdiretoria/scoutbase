@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { createAdminClient } from '@/lib/supabase'
+import { createPublicAdminClient } from '@/lib/supabase'
 
 export const revalidate = 30
 
@@ -15,7 +15,7 @@ type FotoItem = {
 
 export async function GET() {
   try {
-    const admin = createAdminClient()
+    const admin = createPublicAdminClient()
 
     // Atletas com pelo menos 1 foto na galeria
     const { data: profiles } = await admin

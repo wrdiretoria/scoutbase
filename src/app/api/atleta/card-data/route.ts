@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createAdminClient } from '@/lib/supabase'
+import { createPublicAdminClient } from '@/lib/supabase'
 import { atributosDaAvaliacao } from '@/lib/escala'
 import { categoriaDoAtleta } from '@/lib/categoria'
 
@@ -13,7 +13,7 @@ export async function GET(req: NextRequest) {
   if (!id || !UUID_RE.test(id)) return NextResponse.json({ posicao: null, atributos: null, categoria: null })
 
   try {
-    const admin = createAdminClient()
+    const admin = createPublicAdminClient()
 
     const [userRes, profileRes, avRes, viewsRes] = await Promise.all([
       admin.auth.admin.getUserById(id),

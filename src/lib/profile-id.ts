@@ -5,3 +5,10 @@ export function profileIdCandidates(input:string):string[] {
   const number=match[2].padStart(5,'0')
   return match[1]?[`${match[1]}-${number}`]:[number,`MC-${number}`,`TR-${number}`]
 }
+
+/** Display only: existing trainer-card rule, minimum two digits. */
+export function displayTrainerId(value:string|null|undefined):string {
+  if(!value)return '—'
+  const raw=value.replace(/^TR-/i,'')
+  return /^\d+$/.test(raw)?raw.replace(/^0+(?=\d)/,'').padStart(2,'0'):raw
+}

@@ -5,7 +5,7 @@
 
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import { createAdminClient } from '@/lib/supabase'
+import { createPublicAdminClient } from '@/lib/supabase'
 import { listAllUsers } from '@/lib/auth'
 
 function getInitials(nome: string) {
@@ -13,7 +13,7 @@ function getInitials(nome: string) {
 }
 
 export default async function ScoutsPage() {
-  const admin = createAdminClient()
+  const admin = createPublicAdminClient()
 
   const users = await listAllUsers(admin)
   const error = null

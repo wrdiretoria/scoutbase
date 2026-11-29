@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { createAdminClient } from '@/lib/supabase'
+import { createPublicAdminClient } from '@/lib/supabase'
 import { formatNome } from '@/lib/formatNome'
 import { fetchOvrMapByUuid } from '@/lib/ovr'
 import LoadMoreCardsRow from './LoadMoreCardsRow'
@@ -10,7 +10,7 @@ export const revalidate = 30
 const LIMIT = 12
 
 export default async function RankingNacionalSection() {
-  const admin = createAdminClient()
+  const admin = createPublicAdminClient()
 
   const [profilesRes, ovrByUuid, countRes] = await Promise.all([
     admin

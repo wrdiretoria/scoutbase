@@ -1,4 +1,6 @@
-﻿'use client'
+'use client'
+import { displayTrainerId } from '@/lib/profile-id'
+
 
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -420,7 +422,7 @@ export default function TreinadorCompartilharPage() {
           }}>
             <span style={{ fontSize: '10px', fontWeight: 700, color: 'rgba(255,255,255,.25)', letterSpacing: '0.12em', textTransform: 'uppercase' }}>ID</span>
             <span style={{ fontSize: '14px', fontWeight: 900, color: 'rgba(251,191,36,.7)', letterSpacing: '0.14em', fontVariantNumeric: 'tabular-nums' }}>
-              {treinador.treinadorId?.replace(/^TR-/, '')}
+              {displayTrainerId(treinador.treinadorId)}
             </span>
           </div>
         )}

@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { createAdminClient } from '@/lib/supabase'
+import { createPublicAdminClient } from '@/lib/supabase'
 import { fetchOvrMapByUuid } from '@/lib/ovr'
 import { formatNome } from '@/lib/formatNome'
 import LoadMoreCardsRow from './LoadMoreCardsRow'
@@ -12,7 +12,7 @@ const LIMIT = 6
 
 
 export default async function DestaquesSection() {
-  const admin = createAdminClient()
+  const admin = createPublicAdminClient()
 
   const [ovrByUuid, profilesRes] = await Promise.all([
     fetchOvrMapByUuid(admin),

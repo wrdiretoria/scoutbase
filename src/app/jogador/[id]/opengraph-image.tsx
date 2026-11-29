@@ -5,7 +5,7 @@
  */
 
 import { ImageResponse } from 'next/og'
-import { createAdminClient } from '@/lib/supabase'
+import { createPublicAdminClient } from '@/lib/supabase'
 import { fetchOvrSingle } from '@/lib/ovr'
 import { categoriaDoAtleta } from '@/lib/categoria'
 
@@ -31,7 +31,7 @@ function getInitials(nome: string): string {
 
 export default async function Image({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  const admin = createAdminClient()
+  const admin = createPublicAdminClient()
 
   // Dados do usuário
   const { data: { user } } = await admin.auth.admin.getUserById(id)

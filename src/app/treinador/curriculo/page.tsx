@@ -1,4 +1,5 @@
 'use client'
+import { displayTrainerId } from '@/lib/profile-id'
 
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -413,7 +414,7 @@ export default function TreinadorCurriculoPage() {
                 padding: '3px 10px', fontSize: '10px', fontWeight: 700,
                 color: 'rgba(255,255,255,0.7)',
               }}>
-                ID: {treinadorId.replace(/^[A-Z]+-/, '')}
+                ID: {displayTrainerId(treinadorId)}
               </div>
             )}
 

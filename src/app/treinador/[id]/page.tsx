@@ -1,3 +1,5 @@
+import { readTrainerMetrics } from '@/lib/trainer-metrics'
+import { displayTrainerId } from '@/lib/profile-id'
 /**
  * /treinador/[id] — Perfil público de um treinador
  * Server Component — busca dados via admin client (bypass RLS)
@@ -6,7 +8,7 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import CoachVisit from './CoachVisit'
-import { createAdminClient } from '@/lib/supabase'
+import { createPublicAdminClient } from '@/lib/supabase'
 import { Metadata } from 'next'
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -60,7 +62,7 @@ export async function generateMetadata(
   const { id } = await params
   if (!isUuid(id)) return { title: 'Treinador | Meu Craque' }
   try {
-    const admin = createAdminClient()
+    const admin = createPublicAdminClient()
     const { data: { user } } = await admin.auth.admin.getUserById(id)
     if (!user) return { title: 'Treinador | Meu Craque' }
     const meta = user.user_metadata as { nome?: string; cidade?: string }
@@ -85,7 +87,7 @@ export default async function TreinadorPerfilPublico({ params }: Props) {
   // Evita 500 para slugs inválidos como /treinador/entrar
   if (!isUuid(id)) notFound()
 
-  const admin = createAdminClient()
+  const admin = createPublicAdminClient()
 
   // 1. Busca dados do treinador
   let user: Awaited<ReturnType<typeof admin.auth.admin.getUserById>>['data']['user']
@@ -214,13 +216,8 @@ export default async function TreinadorPerfilPublico({ params }: Props) {
   }
 
   // 3. Métricas
-  const atletasUnicos  = new Set(avaliacoes.map(a => a.aluno_id)).size
-  const totalAtletas    = atletasUnicos
-  const totalAvaliacoes = avaliacoes.length
-  const mediaOvr        = avaliacoes.length > 0
-    ? Math.round(avaliacoes.reduce((s, a) => s + a.nota_geral, 0) / avaliacoes.length)
-    : null
-  const destaques       = avaliacoes.filter(a => a.nota_geral >= 75).length
+  const metrics=await readTrainerMetrics(admin,id)
+  const {atletas:totalAtletas,avaliacoes:totalAvaliacoes,mediaOvr,destaques}=metrics
 
   // Membro desde
   const membroDesde = new Date(user.created_at).toLocaleDateString('pt-BR', {
@@ -314,7 +311,7 @@ export default async function TreinadorPerfilPublico({ params }: Props) {
                   borderRadius: '6px', padding: '2px 8px', marginBottom: '6px',
                   letterSpacing: '0.1em',
                 }}>
-                  🪪 ID {treinadorId.replace(/^[A-Z]+-/, '')}
+                  🪪 ID {displayTrainerId(treinadorId)}
                 </span>
               )}
               <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>

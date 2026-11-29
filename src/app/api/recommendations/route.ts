@@ -8,7 +8,7 @@
  * Cria uma recomendação. Body: { subjectId, roleLabel?, body }
  */
 import { NextRequest, NextResponse } from 'next/server'
-import { createServerClient, createAdminClient } from '@/lib/supabase'
+import { createServerClient, createPublicAdminClient, createAdminClient } from '@/lib/supabase'
 
 type RecomendacaoRow = {
   id: string
@@ -28,7 +28,7 @@ export async function GET(req: NextRequest) {
 
     if (!subjectId) return NextResponse.json({ error: 'subjectId é obrigatório.' }, { status: 400 })
 
-    const admin = createAdminClient()
+    const admin = createPublicAdminClient()
 
     const { data: recomendacoes, error, count } = await admin
       .from('recommendations')

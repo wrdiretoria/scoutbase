@@ -5,7 +5,7 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import { createAdminClient } from '@/lib/supabase'
+import { createPublicAdminClient } from '@/lib/supabase'
 import CandidatarButton from '@/components/CandidatarButton'
 import styles from '../institution.module.css'
 
@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params
   if (!isUuid(id)) return { title: 'Clube | Meu Craque' }
   try {
-    const admin = createAdminClient()
+    const admin = createPublicAdminClient()
     const { data: { user } } = await admin.auth.admin.getUserById(id)
     const nome = (user?.user_metadata?.nome as string | undefined) ?? 'Clube'
     return { title: `${nome} | Meu Craque`, description: `Vagas abertas de ${nome} no Meu Craque.` }
@@ -36,7 +36,7 @@ export default async function ClubePage({ params }: Props) {
   const { id } = await params
   if (!isUuid(id)) notFound()
 
-  const admin = createAdminClient()
+  const admin = createPublicAdminClient()
 
   let user: Awaited<ReturnType<typeof admin.auth.admin.getUserById>>['data']['user']
   try {

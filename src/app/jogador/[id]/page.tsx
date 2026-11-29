@@ -11,7 +11,7 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import type { CSSProperties } from 'react'
-import { createAdminClient, createServerClient } from '@/lib/supabase'
+import { createPublicAdminClient, createServerClient } from '@/lib/supabase'
 import { fetchOvrSingle } from '@/lib/ovr'
 import { atributosDaAvaliacao, notaDaAvaliacao } from '@/lib/escala'
 import { getNetworkStats, type NetworkStats } from '@/lib/network-stats'
@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params
   if (!isUuid(id)) return { title: 'Atleta — Meu Craque' }
   try {
-  const admin = createAdminClient()
+  const admin = createPublicAdminClient()
   const { data: { user } } = await admin.auth.admin.getUserById(id)
   const meta = user?.user_metadata as { nome?: string; posicao?: string; cidade?: string; tipo?: string } | undefined
 
@@ -337,7 +337,7 @@ export default async function JogadorPublicoPage({ params }: Props) {
 
   if (!isUuid(id)) notFound()
 
-  const admin = createAdminClient()
+  const admin = createPublicAdminClient()
 
   let user: Awaited<ReturnType<typeof admin.auth.admin.getUserById>>['data']['user']
   try {

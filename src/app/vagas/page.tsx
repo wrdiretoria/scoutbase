@@ -4,7 +4,7 @@
  */
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { createAdminClient, createServerClient } from '@/lib/supabase'
+import { createPublicAdminClient, createServerClient } from '@/lib/supabase'
 import CandidatarButton from '@/components/CandidatarButton'
 import VagasFiltros from './VagasFiltros'
 
@@ -13,7 +13,7 @@ type Props = { searchParams: Promise<{ position?: string; category?: string; cit
 export default async function VagasPage({ searchParams }: Props) {
   const { position, category, city, aba } = await searchParams
 
-  const admin = createAdminClient()
+  const admin = createPublicAdminClient()
   const minhas = aba === 'candidaturas'
   const filtrando = Boolean(position || category || city)
   const cabecalho = (

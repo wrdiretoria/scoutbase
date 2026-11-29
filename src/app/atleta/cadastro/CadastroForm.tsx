@@ -367,8 +367,9 @@ export default function CadastroForm({ escolaId, escolaNome, refCode }: Props) {
           <form onSubmit={handleNext} style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
 
             <div>
-              <label style={labelStyle}>Senha</label>
+              <label htmlFor="athlete-signup-password" style={labelStyle}>Senha</label>
               <input
+                id="athlete-signup-password" autoComplete="new-password"
                 type="password" required minLength={6} value={password} onChange={e => setPassword(e.target.value)}
                 placeholder="Mínimo 6 caracteres" style={inputStyle}
               />
@@ -378,11 +379,11 @@ export default function CadastroForm({ escolaId, escolaNome, refCode }: Props) {
             </div>
 
             <div>
-              <label style={labelStyle}>
-                Email de recuperação <span style={{ color: '#ef4444' }}>*</span>
+              <label htmlFor="athlete-recovery-email" style={labelStyle}>
+                <span id="athlete-recovery-label">Email de recuperação</span> <span style={{ color: '#ef4444' }}>*</span>
               </label>
               <input
-                type="email" required value={recoveryEmail} onChange={e => setRecoveryEmail(e.target.value)}
+                id="athlete-recovery-email" aria-labelledby="athlete-recovery-label" autoComplete="email" type="email" required value={recoveryEmail} onChange={e => setRecoveryEmail(e.target.value)}
                 placeholder="Seu e-mail ou o do responsável"
                 style={inputStyle}
               />

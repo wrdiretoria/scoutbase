@@ -1,10 +1,10 @@
-﻿/**
+/**
  * /scout/busca — Busca de atletas para scouts
  * Server Component — filtros via searchParams
  */
 
 import Link from 'next/link'
-import { createAdminClient, createServerClient } from '@/lib/supabase'
+import { createPublicAdminClient, createServerClient } from '@/lib/supabase'
 import { listAllUsers } from '@/lib/auth'
 import { fetchOvrMap } from '@/lib/ovr'
 import { getBoostedProfileIds } from '@/lib/boosts'
@@ -46,7 +46,7 @@ type Props = { searchParams: Promise<{ posicao?: string; categoria?: string; cid
 export default async function ScoutBuscaPage({ searchParams }: Props) {
   const { posicao: posicaoFiltro, categoria: categoriaFiltro, cidade: cidadeFiltro } = await searchParams
 
-  const admin = createAdminClient()
+  const admin = createPublicAdminClient()
 
   // Verifica se o visitante é um scout logado (para nav condicional)
   const supabase = await createServerClient()

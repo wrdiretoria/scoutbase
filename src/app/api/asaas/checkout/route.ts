@@ -1,3 +1,4 @@
+import { previewPaymentsAllowed } from '@/lib/payment-environment'
 /**
  * POST /api/asaas/checkout
  * Cria cobrança Pix pra um dos produtos da página /planos. Body: { produto }
@@ -20,6 +21,7 @@ import { PRODUTOS, type ProdutoKey } from '@/lib/produtos'
 
 export async function POST(req: Request) {
   try {
+    if(!previewPaymentsAllowed(process.env))return NextResponse.json({error:'Pagamentos de teste exigem Asaas Sandbox e banco de teste isolado.'},{status:503})
     if (!process.env.ASAAS_API_KEY) {
       return NextResponse.json({ error: 'Pagamentos não configurados.' }, { status: 503 })
     }

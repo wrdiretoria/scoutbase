@@ -12,7 +12,7 @@
  * (plano Clube). Bloqueio retorna 403 com code 'upgrade_required'.
  */
 import { NextRequest, NextResponse } from 'next/server'
-import { createServerClient, createAdminClient } from '@/lib/supabase'
+import { createServerClient, createPublicAdminClient, createAdminClient } from '@/lib/supabase'
 import { isVerifiedTrainer } from '@/lib/trainer-access'
 import { canPostOpportunity } from '@/lib/entitlements'
 
@@ -27,7 +27,7 @@ export async function GET(req: NextRequest) {
     const city     = params.get('city')
     const status   = params.get('status')
 
-    const admin = createAdminClient()
+    const admin = createPublicAdminClient()
     let query = admin
       .from('opportunities')
       .select('id, club_id, title, position, category, city, description, status, created_at')
