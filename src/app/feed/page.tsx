@@ -6,6 +6,7 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { createAdminClient, createServerClient } from '@/lib/supabase'
 import FeedCenter from './FeedCenter'
+import LoggedHome from './LoggedHome'
 import VisitNotifications from './VisitNotifications'
 import QuickConnectButton from './QuickConnectButton'
 import FeedStories from './FeedStories'
@@ -53,6 +54,8 @@ export default async function FeedPage() {
   const avatar = profile?.avatar_url ?? null
   const perfil = '/perfil'
   const signInHref = '/login?next=%2Fperfil'
+
+  if (user) return <LoggedHome user={{ id: user.id, nome, avatarUrl: avatar }} role={tipo} />
 
   return (
     <main className={`mc-screen ${styles.page}`}>

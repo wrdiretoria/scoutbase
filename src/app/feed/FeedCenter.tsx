@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import Link from 'next/link'
+import CommunityIcon from './CommunityIcon'
 
 type Autor = { id: string; nome: string | null; avatarUrl: string | null }
 type Oportunidade = { id: string; title: string; position: string | null; category: string | null; city: string | null }
@@ -89,7 +90,7 @@ function Avatar({ autor, size = 38 }: { autor: Autor | null; size?: number }) {
   )
 }
 
-function Composer({ onPosted, currentUser }: { onPosted: (post: FeedPost) => void; currentUser: Autor | null }) {
+function Composer({ onPosted, currentUser, mediaHref }: { onPosted: (post: FeedPost) => void; currentUser: Autor | null; mediaHref?: string }) {
   const [body, setBody] = useState('')
   const [sending, setSending] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
@@ -155,6 +156,7 @@ function Composer({ onPosted, currentUser }: { onPosted: (post: FeedPost) => voi
         </p>
       )}
       <div className="feedHomeComposerFooter">
+        {mediaHref ? <Link href={mediaHref} className="feedHomeMediaShortcut"><CommunityIcon name="video" size={18}/>Adicionar vídeos por link</Link> : (
         <div className="feedHomeComposerTools" aria-label="Outras opções de publicação">
           <button type="button" disabled title="Publicação de imagem ainda não disponível" aria-label="Adicionar foto">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg><span>Foto</span>
@@ -166,6 +168,7 @@ function Composer({ onPosted, currentUser }: { onPosted: (post: FeedPost) => voi
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01"/></svg><span>Evento</span>
           </button>
         </div>
+        )}
         <button className="feedHomePublishButton" type="submit" disabled={sending || !body.trim()}>
           {sending ? 'Publicando…' : 'Publicar'}
         </button>
@@ -174,12 +177,14 @@ function Composer({ onPosted, currentUser }: { onPosted: (post: FeedPost) => voi
   )
 }
 
-function PostCard({ post, onToggleLike, cardStyle }: {
+function PostCard({ post, onToggleLike, cardStyle, enhanced = false }: {
   post: FeedPost
   onToggleLike: (id: string, liked: boolean, reactionCount: number) => void
   cardStyle: CSSProperties
+  enhanced?: boolean
 }) {
   const [sendingLike, setSendingLike] = useState(false)
+  const [feedback, setFeedback] = useState('')
 
   async function handleLike() {
     if (sendingLike) return
@@ -190,7 +195,8 @@ function PostCard({ post, onToggleLike, cardStyle }: {
         const data = await res.json() as { liked: boolean; reactionCount: number }
         onToggleLike(post.id, data.liked, data.reactionCount)
       }
-    } catch { /* silencioso */ } finally { setSendingLike(false) }
+      else setFeedback('Não foi possível curtir. Tente novamente.')
+    } catch { setFeedback('Não foi possível curtir. Confira sua conexão.') } finally { setSendingLike(false) }
   }
 
   const profilePath = post.author_type === 'atleta' ? '/jogador/'
@@ -202,7 +208,7 @@ function PostCard({ post, onToggleLike, cardStyle }: {
   const mediaIsImage = !!mediaUrl && /\.(avif|gif|jpe?g|png|webp)(\?.*)?$/i.test(mediaUrl)
 
   return (
-    <article className="feedHomePost" style={cardStyle}>
+    <article id={`post-${post.id}`} className="feedHomePost" style={cardStyle}>
       <div className="feedHomePostHeader">
         {profileUrl ? <Link href={profileUrl} aria-label={`Ver perfil de ${post.author?.nome ?? 'participante'}`} style={{ display: 'flex', flexShrink: 0 }}>
           <Avatar autor={post.author} size={46} />
@@ -233,7 +239,7 @@ function PostCard({ post, onToggleLike, cardStyle }: {
           <a className="feedHomeMedia" href={mediaUrl} target="_blank" rel="noreferrer">
             {mediaIsImage ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={mediaUrl} alt="Mídia da publicação" />
+              <img src={mediaUrl} alt="Mídia da publicação" loading="lazy" decoding="async" />
             ) : (
               <><span aria-hidden="true">▶</span><span>Abrir mídia da publicação</span><span aria-hidden="true">↗</span></>
             )}
@@ -241,6 +247,18 @@ function PostCard({ post, onToggleLike, cardStyle }: {
         )}
       </div>
 
+      {enhanced ? <div className="feedHomePostActions">
+        <button type="button" onClick={handleLike} disabled={sendingLike} aria-pressed={post.reactedByMe} aria-label={post.reactedByMe ? 'Remover curtida' : 'Curtir publicação'}><CommunityIcon name="heart" size={22}/>{post.reactionCount > 0 ? post.reactionCount : 'Curtir'}</button>
+        <button type="button" aria-label="Compartilhar publicação e perfil" onClick={async () => {
+          const url = new URL(profileUrl || '/', window.location.origin).toString()
+          const text = [post.body, mediaUrl].filter(Boolean).join('\n')
+          try {
+            if (navigator.share) await navigator.share({ title: post.author?.nome || 'MeuCraque', text, url })
+            else { await navigator.clipboard.writeText([text, url].join('\n')); setFeedback('Publicação copiada para compartilhar.') }
+          } catch (error) { if (!(error instanceof Error && error.name === 'AbortError')) setFeedback('Não foi possível compartilhar. Tente novamente.') }
+        }}><CommunityIcon name="share" size={21}/><span>Enviar</span></button>
+        {profileUrl && <Link href={profileUrl} className="feedHomeProfileAction">{profileUpdate ? 'Ver atualização' : 'Ver perfil'} <span aria-hidden="true">›</span></Link>}
+      </div> : <>
       <div className="feedHomePostActions">
         <button
           onClick={handleLike}
@@ -259,99 +277,95 @@ function PostCard({ post, onToggleLike, cardStyle }: {
         </Link>}
       </div>
 
+      </>}
+      {enhanced && feedback && <p role="status" className="feedHomeFeedback">{feedback}</p>}
+
     </article>
   )
 }
 
-function AuthenticatedFeedCenter({ cardStyle, currentUser }: { cardStyle: CSSProperties; currentUser: Autor }) {
-  const [posts, setPosts]       = useState<FeedPost[] | null>(null)
-  const [offset, setOffset]     = useState(0)
-  const [hasMore, setHasMore]   = useState(true)
-  const [loading, setLoading]   = useState(false)
+function AuthenticatedFeedCenter({ cardStyle, currentUser, enhanced = false, mediaHref }: { cardStyle: CSSProperties; currentUser: Autor; enhanced?: boolean; mediaHref?: string }) {
+  const [posts, setPosts] = useState<FeedPost[] | null>(null)
+  const [hasMore, setHasMore] = useState(true)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+  const [filter, setFilter] = useState('recent')
   const sentinelRef = useRef<HTMLDivElement>(null)
+  const loadingRef = useRef(false)
+  const offsetRef = useRef(0)
+  const hasMoreRef = useRef(true)
 
   const carregarMais = useCallback(async () => {
-    if (loading || !hasMore) return
+    if (loadingRef.current || !hasMoreRef.current) return
+    loadingRef.current = true
     setLoading(true)
+    setError('')
     try {
-      const res = await fetch(`/api/feed?offset=${offset}&limit=${LIMIT}`)
-      const data = await res.json() as { posts: FeedPost[]; hasMore: boolean }
-      setPosts(prev => [...(prev ?? []), ...data.posts])
-      setOffset(prev => prev + LIMIT)
-      setHasMore(data.hasMore)
-    } catch {
-      setHasMore(false)
-    } finally {
-      setLoading(false)
-    }
-  }, [offset, hasMore, loading])
-
-  // Primeira página — guardado com ref pra não duplicar em dev (React Strict Mode
-  // roda os efeitos de montagem duas vezes, e isso duplicaria o fetch inicial).
-  const primeiraCargaRef = useRef(false)
-  useEffect(() => {
-    if (primeiraCargaRef.current) return
-    primeiraCargaRef.current = true
-    carregarMais()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+      const response = await fetch(`/api/feed?offset=${offsetRef.current}&limit=${LIMIT}`)
+      if (!response.ok) throw new Error('Falha no feed')
+      const data = await response.json() as { posts?: FeedPost[]; hasMore?: boolean }
+      if (!Array.isArray(data.posts)) throw new Error('Resposta inválida')
+      const incoming = data.posts
+      setPosts(previous => {
+        const byId = new Map((previous ?? []).map(post => [post.id, post]))
+        for (const post of incoming) if (!byId.has(post.id)) byId.set(post.id, post)
+        return [...byId.values()]
+      })
+      offsetRef.current += LIMIT
+      hasMoreRef.current = data.hasMore === true
+      setHasMore(hasMoreRef.current)
+    } catch { setError('Não foi possível carregar as publicações. Tente novamente.') }
+    finally { loadingRef.current = false; setLoading(false) }
   }, [])
 
-  // Scroll infinito: observa o sentinel no fim da lista
+  useEffect(() => { void carregarMais() }, [carregarMais])
   useEffect(() => {
-    const el = sentinelRef.current
-    if (!el) return
+    const node = sentinelRef.current
+    if (!node || error || posts === null || !hasMore || filter !== 'recent') return
     const observer = new IntersectionObserver(entries => {
-      if (entries[0]?.isIntersecting) carregarMais()
+      if (entries[0]?.isIntersecting) void carregarMais()
     }, { rootMargin: '200px' })
-    observer.observe(el)
+    observer.observe(node)
     return () => observer.disconnect()
-  }, [carregarMais])
+  }, [carregarMais, error, posts, hasMore, filter])
 
   function handleToggleLike(id: string, liked: boolean, reactionCount: number) {
-    setPosts(prev => prev?.map(p => p.id === id ? { ...p, reactedByMe: liked, reactionCount } : p) ?? prev)
+    setPosts(previous => previous?.map(post => post.id === id ? { ...post, reactedByMe: liked, reactionCount } : post) ?? previous)
   }
-
   function handlePosted(post: FeedPost) {
-    setPosts(prev => [post, ...(prev ?? [])])
+    setPosts(previous => [post, ...(previous ?? []).filter(item => item.id !== post.id)])
   }
+  const visiblePosts = (posts ?? []).filter(post => filter === 'recent' || post.author_type === filter)
+  const highlights = [...(posts ?? [])]
+    .filter(post => urlSegura(post.media_url) && /\\.(avif|gif|jpe?g|png|webp)(\\?.*)?$/i.test(post.media_url))
+    .sort((left,right) => right.reactionCount - left.reactionCount || Date.parse(right.created_at) - Date.parse(left.created_at))
+    .slice(0, 3)
 
-  return (
-    <div className="feedHomeStream">
-      <Composer onPosted={handlePosted} currentUser={currentUser} />
-
-      {posts === null && (
-        <p className="feedHomeLoading">
-          Carregando feed…
-        </p>
-      )}
-
-      {posts !== null && posts.length === 0 && (
-        <div className="feedHomeEmpty">
-          <p>
-            A comunidade ainda não publicou nada. Que tal ser o primeiro?
-          </p>
-        </div>
-      )}
-
-      {posts?.map(post => (
-        <PostCard key={post.id} post={post} onToggleLike={handleToggleLike} cardStyle={cardStyle} />
-      ))}
-
-      <div ref={sentinelRef} style={{ height: '1px' }} />
-
-      {loading && posts !== null && posts.length > 0 && (
-        <p style={{ textAlign: 'center', fontSize: '12px', color: 'rgba(255,255,255,0.3)', padding: '12px 0' }}>
-          Carregando mais…
-        </p>
-      )}
-
-      {!hasMore && posts !== null && posts.length > 0 && (
-        <p style={{ textAlign: 'center', fontSize: '12px', color: 'rgba(255,255,255,0.2)', padding: '12px 0' }}>
-          Você chegou ao fim do feed.
-        </p>
-      )}
-    </div>
-  )
+  return <div className="feedHomeStream">
+    {enhanced && <section id="destaques" className="feedHomeDiscovery" aria-label="Destaques da comunidade">
+      <div className="feedHomeSectionHeading"><h2>Em destaque <span aria-hidden="true">⚡</span></h2><Link href="/ranking">Explorar atletas</Link></div>
+      {highlights.length > 0 ? <div className="feedHomeHighlights">{highlights.map(post => {
+        const href = post.author_type === 'treinador' ? '/treinador/' + post.author_id : post.author_type === 'atleta' ? '/jogador/' + post.author_id : '#post-' + post.id
+        return <Link href={href} className="feedHomeHighlight" key={post.id}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={post.media_url!} alt={post.author?.nome || 'Publicação da comunidade'} loading="lazy" decoding="async"/>
+          <strong>{post.author?.nome || 'Comunidade'}</strong><span>{post.reactionCount > 0 ? post.reactionCount + (post.reactionCount === 1 ? ' curtida' : ' curtidas') : AUTOR_LABEL[post.author_type] || 'Novo na comunidade'}</span>
+        </Link>
+      })}</div> : <div className="feedHomeDiscoveryEmpty"><CommunityIcon name="video" size={25}/><p>{posts === null ? 'Carregando os destaques da comunidade…' : 'Seu próximo lance começa no seu perfil.'}</p><Link href={mediaHref || '/perfil'}>Mostrar meu trabalho <span aria-hidden="true">›</span></Link></div>}
+    </section>}
+    {enhanced && <div className="feedHomeFilters" role="group" aria-label="Filtrar publicações carregadas">{[
+      ['recent','Recentes'], ['atleta','Atletas'], ['treinador','Treinadores'], ['clube','Clubes'], ['scout','Scouts'],
+    ].map(([value,label])=><button type="button" key={value} aria-pressed={filter===value} onClick={()=>setFilter(value)}>{label}</button>)}</div>}
+    <Composer onPosted={handlePosted} currentUser={currentUser} mediaHref={enhanced ? mediaHref : undefined}/>
+    {posts === null && !error && (enhanced ? <div role="status" aria-label="Carregando publicações" className="feedHomeSkeleton" aria-live="polite"><span/><span/><span/><span/></div> : <p className="feedHomeLoading">Carregando feed…</p>)}
+    {posts !== null && visiblePosts.length === 0 && <div className="feedHomeEmpty"><p>{posts.length === 0 ? 'A comunidade ainda não publicou nada. Que tal ser o primeiro?' : 'Nenhuma publicação dessa categoria entre as carregadas.'}</p>{hasMore && <button type="button" disabled={loading} onClick={()=>void carregarMais()}>{loading ? 'Buscando…' : 'Buscar nas próximas publicações'}</button>}</div>}
+    {visiblePosts.map(post=><PostCard key={post.id} post={post} onToggleLike={handleToggleLike} cardStyle={cardStyle} enhanced={enhanced}/>)}
+    <div ref={sentinelRef} style={{ height:1 }}/>
+    {error && <div className="feedHomeError" role="alert">{error}<button type="button" onClick={()=>void carregarMais()} disabled={loading}>Tentar novamente</button></div>}
+    {loading && posts !== null && posts.length > 0 && <p className="feedHomeLoading">Carregando mais publicações…</p>}
+    {!loading && hasMore && posts !== null && filter !== 'recent' && visiblePosts.length > 0 && <div className="feedHomeEmpty"><button type="button" onClick={()=>void carregarMais()}>Carregar mais publicações</button></div>}
+    {!hasMore && posts !== null && posts.length > 0 && <p className="feedHomeEnd">Você viu todas as publicações carregadas.</p>}
+  </div>
 }
 
 function PublicActivityFeed() {
@@ -421,7 +435,7 @@ function PublicActivityFeed() {
   )
 }
 
-export default function FeedCenter({ cardStyle, currentUser }: { cardStyle: CSSProperties; currentUser: Autor | null }) {
+export default function FeedCenter({ cardStyle, currentUser, enhanced = false, mediaHref }: { cardStyle: CSSProperties; currentUser: Autor | null; enhanced?: boolean; mediaHref?: string }) {
   if (!currentUser) {
     return (
       <div className="feedHomeStream">
@@ -431,5 +445,5 @@ export default function FeedCenter({ cardStyle, currentUser }: { cardStyle: CSSP
     )
   }
 
-  return <AuthenticatedFeedCenter cardStyle={cardStyle} currentUser={currentUser} />
+  return <AuthenticatedFeedCenter cardStyle={cardStyle} currentUser={currentUser} enhanced={enhanced} mediaHref={mediaHref} />
 }

@@ -43,3 +43,12 @@
 .viewerFooter button:first-child, .viewerFooter button:last-child { font-size: 26px; }
 .viewerFooter button:disabled { opacity: .4; cursor: default; }
 @media (max-width:700px) { .section { padding: 10px 0; } .row { gap: 12px; } .story { flex-basis: 72px; font-size: 11px; } .ring { width: 54px; height: 54px; } .hint { max-width: 220px; font-size: 12px; } }
+
+.section[data-compact] { padding:0; }
+.section[data-compact] .row { gap:16px; overflow:visible; padding:0; }
+.section[data-compact] .story { flex-basis:72px; gap:8px; font-size:11px; width:72px; }
+.section[data-compact] .ring { width:64px; height:64px; border-color:#4efb9b; background:#101e2b; }
+.section[data-compact] .ring.trainer { border-color:#ffc857; }
+.section[data-compact] .ring.institution { border-color:#69b8ff; }
+.section[data-compact] .ring.seen { border-color:#657686; }
+.section[data-compact] .hint { display:none; }

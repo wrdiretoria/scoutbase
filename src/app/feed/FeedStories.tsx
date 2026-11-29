@@ -9,7 +9,7 @@ type FeedStory = (MediaStory | (Omit<MediaStory, 'mediaType'> & { mediaType: 'ac
   isInstitution?: boolean
 }
 type CurrentUser = { id: string; name: string; avatarUrl: string | null }
-export default function FeedStories({ user }: { user: CurrentUser | null }) {
+export default function FeedStories({ user, compact = false }: { user: CurrentUser | null; compact?: boolean }) {
   const [stories, setStories] = useState<FeedStory[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -166,7 +166,7 @@ export default function FeedStories({ user }: { user: CurrentUser | null }) {
     finally { setBusy(false) }
   }
   const initials = (name: string) => name.split(' ').slice(0,2).map(s => s[0]).join('').toUpperCase()
-  return <section className={styles.section} aria-label="Atualizações da comunidade">
+  return <section className={styles.section} data-compact={compact || undefined} aria-label="Atualizações da comunidade">
     <div className={styles.row}>
       {user ? <button className={styles.story} onClick={() => { setError(''); setMode('publish') }}>
         <span className={`${styles.ring} ${styles.add}`} aria-hidden="true">+</span><span>Sua atualização</span>
