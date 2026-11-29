@@ -3,9 +3,10 @@ import { useState } from 'react'
 import Link from 'next/link'
 import CommunityIcon from './CommunityIcon'
 import styles from './LoggedHome.module.css'
-export default function OpportunitySpotlight({ mediaHref, trainer, athlete }: { mediaHref: string; trainer: boolean; athlete: boolean }) {
+export default function OpportunitySpotlight({ mediaHref, trainer, athlete, guest=false }: { mediaHref: string; trainer: boolean; athlete: boolean; guest?:boolean }) {
   const [slide, setSlide] = useState(0)
   const slides = [
+    ...(guest?[{kicker:'SEU FUTEBOL. SUA HISTÓRIA.',title:'Mostre seu jogo',text:'Sua identidade esportiva, seus melhores lances e novas conexões no futebol.',action:'Criar meu perfil',href:'/cadastro'}]:[]),
     { kicker:'SEU PRÓXIMO PASSO', title:'Oportunidades no futebol', text:'Explore peneiras e vagas publicadas na comunidade.', action:'Ver oportunidades', href:'/vagas' },
     { kicker:trainer ? 'COMPARTILHE SUA EXPERIÊNCIA' : athlete ? 'SEU FUTEBOL EM PRIMEIRO PLANO' : 'CONHEÇA A COMUNIDADE', title:trainer ? 'Mostre seu trabalho' : athlete ? 'Mostre seu jogo' : 'Encontre novos talentos', text:trainer ? 'Apresente sua metodologia e seus conteúdos no seu currículo.' : athlete ? 'Reúna os links dos seus melhores lances em um só perfil.' : 'Busque por categoria, posição e região e conheça o jogo de cada atleta.', action:trainer ? 'Atualizar currículo' : athlete ? 'Adicionar meus lances' : 'Explorar atletas', href:trainer || athlete ? mediaHref : '/ranking' },
   ]

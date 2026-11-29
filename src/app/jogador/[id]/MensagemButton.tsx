@@ -19,7 +19,8 @@ export default function MensagemButton({ subjectId }: { subjectId: string }) {
         body: JSON.stringify({ otherUserId: subjectId }),
       })
       if (res.status === 401) { router.push('/login'); return }
-      const data = await res.json() as { conversationId?: string; error?: string }
+      const data = await res.json() as { conversationId?: string; error?: string; code?:string }
+      if(data.code==='AGE_REQUIRED'){router.push('/mensagens/idade');return}
       if (!res.ok || !data.conversationId) {
         setErro(data.error ?? 'Não foi possível abrir a conversa.')
         return

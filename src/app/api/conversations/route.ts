@@ -1,4 +1,4 @@
-import { podeTrocarMensagens } from '@/lib/athlete-messaging'
+import { messagingAgeStatus, podeTrocarMensagens } from '@/lib/athlete-messaging'
 /**
  * GET /api/conversations
  * Lista as conversas do usuário logado, com o outro participante, a última
@@ -23,10 +23,12 @@ export async function GET() {
 
     const admin = createAdminClient()
 
-    const { data: minhasParticipacoes } = await admin
+    const { data: minhasParticipacoes, error: participationError } = await supabase
       .from('conversation_participants')
       .select('conversation_id')
       .eq('user_id', user.id)
+
+    if(participationError)throw participationError
 
     const conversationIds = (minhasParticipacoes ?? []).map(p => p.conversation_id as string)
     if (conversationIds.length === 0) return NextResponse.json({ conversations: [] })
@@ -90,6 +92,9 @@ export async function POST(req: NextRequest) {
     if (otherUserId === user.id) return NextResponse.json({ error: 'Você não pode conversar consigo mesmo.' }, { status: 400 })
 
     const admin = createAdminClient()
+
+    const age=await messagingAgeStatus(admin,user.id)
+    if(!age.has_birth_date)return NextResponse.json({error:'Informe sua data de nascimento para usar mensagens.',code:'AGE_REQUIRED'},{status:403})
 
     const { data: destino } = await admin.from('profiles').select('id').eq('id', otherUserId).maybeSingle()
     if (!destino) return NextResponse.json({ error: 'Perfil não encontrado.' }, { status: 404 })

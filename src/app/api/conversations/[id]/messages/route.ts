@@ -15,16 +15,6 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createServerClient, createAdminClient } from '@/lib/supabase'
 import { canMessageUnlimited } from '@/lib/entitlements'
 
-async function ehParticipante(admin: ReturnType<typeof createAdminClient>, conversationId: string, userId: string) {
-  const { data } = await admin
-    .from('conversation_participants')
-    .select('conversation_id')
-    .eq('conversation_id', conversationId)
-    .eq('user_id', userId)
-    .maybeSingle()
-  return !!data
-}
-
 async function temConexaoAceita(admin: ReturnType<typeof createAdminClient>, userIdA: string, userIdB: string) {
   const { data } = await admin
     .from('connections')
@@ -48,7 +38,9 @@ export async function GET(
     if (!user) return NextResponse.json({ error: 'Não autenticado.' }, { status: 401 })
 
     const admin = createAdminClient()
-    if (!await ehParticipante(admin, id, user.id)) {
+    const {data:access,error:accessError}=await supabase.from('conversation_participants').select('conversation_id').eq('conversation_id',id).eq('user_id',user.id).maybeSingle()
+    if(accessError)throw accessError
+    if (!access) {
       return NextResponse.json({ error: 'Você não participa dessa conversa.' }, { status: 403 })
     }
 
@@ -93,7 +85,9 @@ export async function POST(
 
     const admin = createAdminClient()
 
-    if (!await ehParticipante(admin, id, user.id)) {
+    const {data:access,error:accessError}=await supabase.from('conversation_participants').select('conversation_id').eq('conversation_id',id).eq('user_id',user.id).maybeSingle()
+    if(accessError)throw accessError
+    if (!access) {
       return NextResponse.json({ error: 'Conversa não encontrada.' }, { status: 404 })
     }
 
@@ -111,7 +105,7 @@ export async function POST(
       const conectado = await temConexaoAceita(admin, user.id, outroParticipante.user_id as string)
       if (!conectado && !(await canMessageUnlimited(admin, user.id))) {
         return NextResponse.json({
-          error: 'Você só pode enviar a primeira mensagem para conexões aceitas no plano free. Assine o Treinador/Scout Pro para mandar mensagem a qualquer perfil.',
+          error: 'Conecte-se com este perfil antes de enviar a primeira mensagem.',
           code: 'upgrade_required',
         }, { status: 403 })
       }

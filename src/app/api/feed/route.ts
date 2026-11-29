@@ -41,7 +41,7 @@ export async function GET(req: NextRequest) {
     const autorIds = Array.from(new Set(rows.map(p => p.author_id)))
     const opportunityIds = Array.from(new Set(rows.map(p => p.opportunity_id).filter((v): v is string => !!v)))
 
-    const [{ data: autores }, { data: oportunidades }, { data: reacoes }, { data: comentarios }, { data: minhasReacoes }] = await Promise.all([
+    const [{ data: autores }, { data: oportunidades }, { data: interactionCounts }, { data: minhasReacoes }] = await Promise.all([
       autorIds.length > 0
         ? admin.from('profiles').select('id, nome, avatar_url').in('id', autorIds)
         : Promise.resolve({ data: [] as { id: string; nome: string | null; avatar_url: string | null }[] }),
@@ -49,11 +49,8 @@ export async function GET(req: NextRequest) {
         ? admin.from('opportunities').select('id, title, position, category, city').in('id', opportunityIds)
         : Promise.resolve({ data: [] as { id: string; title: string; position: string | null; category: string | null; city: string | null }[] }),
       rows.length > 0
-        ? admin.from('feed_reactions').select('post_id').in('post_id', rows.map(p => p.id))
-        : Promise.resolve({ data: [] as { post_id: string }[] }),
-      rows.length > 0
-        ? admin.from('feed_comments').select('post_id').in('post_id', rows.map(p => p.id))
-        : Promise.resolve({ data: [] as { post_id: string }[] }),
+        ? admin.rpc('feed_interaction_counts',{post_ids:rows.map(p=>p.id)})
+        : Promise.resolve({data:[]}),
       rows.length > 0
         ? admin.from('feed_reactions').select('post_id').eq('user_id', user.id).in('post_id', rows.map(p => p.id))
         : Promise.resolve({ data: [] as { post_id: string }[] }),
@@ -62,13 +59,7 @@ export async function GET(req: NextRequest) {
     const autorPorId = new Map((autores ?? []).map(a => [a.id, { id: a.id, nome: a.nome, avatarUrl: a.avatar_url }]))
     const oportunidadePorId = new Map((oportunidades ?? []).map(o => [o.id, o]))
 
-    const contarPorPost = (linhas: { post_id: string }[] | null) => {
-      const mapa = new Map<string, number>()
-      for (const l of linhas ?? []) mapa.set(l.post_id, (mapa.get(l.post_id) ?? 0) + 1)
-      return mapa
-    }
-    const reacoesPorPost    = contarPorPost(reacoes)
-    const comentariosPorPost = contarPorPost(comentarios)
+    const counts=new Map<string,{reactions:number;comments:number}>((interactionCounts??[]).map((r:{post_id:string;reactions:number;comments:number})=>[r.post_id,r]))
     const reagidosPeloUsuario = new Set((minhasReacoes ?? []).map(r => r.post_id))
 
     return NextResponse.json({
@@ -76,8 +67,8 @@ export async function GET(req: NextRequest) {
         ...p,
         author:          autorPorId.get(p.author_id) ?? null,
         opportunity:     p.opportunity_id ? (oportunidadePorId.get(p.opportunity_id) ?? null) : null,
-        reactionCount:   reacoesPorPost.get(p.id) ?? 0,
-        commentCount:    comentariosPorPost.get(p.id) ?? 0,
+        reactionCount:   Number(counts.get(p.id)?.reactions ?? 0),
+        commentCount:    Number(counts.get(p.id)?.comments ?? 0),
         reactedByMe:     reagidosPeloUsuario.has(p.id),
       })),
       hasMore, nextCursor, followingCount,

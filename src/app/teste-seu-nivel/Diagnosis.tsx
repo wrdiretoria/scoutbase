@@ -84,7 +84,7 @@ export function CareerRadar() {
   const answers = readAnswers(raw)
   const result = answers && diagnose(answers)
   const levels = answers && radarAxes.map(axis =>
-    axis.questions.reduce((sum, index) => sum + answers[index], 0) / (2 * axis.questions.length)
+    axis.questions.reduce<number>((sum, index) => sum + answers[index], 0) / (2 * axis.questions.length)
   )
   return (
     <section id="radar" aria-labelledby="radar-title" style={{ marginTop: 14, padding: 18, border: '1px solid #385346', borderRadius: 16, background: 'radial-gradient(ellipse at center, #173025, var(--mc-surface) 75%)' }}>

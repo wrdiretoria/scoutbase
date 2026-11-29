@@ -9,13 +9,15 @@ export function atletaMaiorDeIdade(data: string | null | undefined, hoje = new D
 }
 
 export async function podeTrocarMensagens(admin: ReturnType<typeof createAdminClient>, ids: string[]) {
-  const allowed = await Promise.all(ids.map(async id => {
-    const { data: { user }, error } = await admin.auth.admin.getUserById(id)
-    if (error || !user) return false
-    if (user.user_metadata?.tipo !== 'atleta') return true
-    const { data: profile, error: profileError } = await admin.from('profiles')
-      .select('data_nascimento').eq('id', id).maybeSingle()
-    return !profileError && atletaMaiorDeIdade(profile?.data_nascimento)
-  }))
-  return allowed.every(Boolean)
+  const unique=[...new Set(ids)]
+  if(!unique.length)return false
+  const {data,error}=await admin.rpc('messaging_age_status',{user_ids:unique})
+  if(error)throw error
+  return data?.length===unique.length && data.every((row:{eligible:boolean})=>row.eligible)
+}
+
+export async function messagingAgeStatus(admin:ReturnType<typeof createAdminClient>,id:string):Promise<{has_birth_date:boolean;eligible:boolean}> {
+  const {data,error}=await admin.rpc('messaging_age_status',{user_ids:[id]})
+  if(error)throw error
+  return data?.[0]??{has_birth_date:false,eligible:false}
 }

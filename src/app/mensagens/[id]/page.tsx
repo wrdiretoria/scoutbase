@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { createAdminClient, createServerClient } from '@/lib/supabase'
 import ThreadView from './ThreadView'
+import { messagingAgeStatus } from '@/lib/athlete-messaging'
 
 type Props = { params: Promise<{ id: string }> }
 
@@ -15,8 +16,9 @@ export default async function ConversaPage({ params }: Props) {
   if (!user) redirect('/login')
 
   const admin = createAdminClient()
+  if (!(await messagingAgeStatus(admin,user.id)).eligible) redirect('/mensagens/idade')
 
-  const { data: minhaParticipacao } = await admin
+  const { data: minhaParticipacao } = await supabase
     .from('conversation_participants')
     .select('conversation_id')
     .eq('conversation_id', id)

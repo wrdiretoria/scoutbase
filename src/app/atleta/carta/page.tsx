@@ -163,7 +163,7 @@ export default function CartaPage() {
   if (loading) {
     return (
       <main style={{ background: 'var(--mc-canvas)', minHeight: '100dvh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <div style={{ width: 48, height: 48, borderRadius: '50%', border: '3px solid rgba(0,255,136,0.2)', borderTopcolor: 'var(--mc-accent)', animation: 'spin 0.8s linear infinite' }} />
+        <div style={{ width: 48, height: 48, borderRadius: '50%', border: '3px solid rgba(0,255,136,0.2)', borderTopColor: 'var(--mc-accent)', animation: 'spin 0.8s linear infinite' }} />
         <style>{`@keyframes spin { to { transform: rotate(360deg) } }`}</style>
       </main>
     )

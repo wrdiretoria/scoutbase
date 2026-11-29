@@ -1,3 +1,4 @@
+import { profileIdCandidates } from '@/lib/profile-id'
 import { createAdminClient } from '@/lib/supabase'
 import { checkRateLimit } from '@/lib/rate-limit'
 import { NextRequest, NextResponse } from 'next/server'
@@ -15,24 +16,7 @@ export async function GET(req: NextRequest) {
 
   // Normaliza entrada — aceita: "12345", "MC-12345", "TR-12345", "MC12345", "TR12345"
   const admin = createAdminClient()
-  const searchIds: string[] = []
-
-  if (q.startsWith('TR')) {
-    // Explicitamente treinador
-    const m = q.match(/TR-?(\d{5})$/)
-    if (m) searchIds.push(`TR-${m[1]}`)
-  } else if (q.startsWith('MC')) {
-    // Explicitamente atleta
-    const m = q.match(/MC-?(\d{5})$/)
-    if (m) searchIds.push(`MC-${m[1]}`)
-  } else {
-    // Só números: tenta ambos (atleta E treinador)
-    const m = q.match(/(\d{5})$/)
-    if (m) {
-      searchIds.push(`MC-${m[1]}`)
-      searchIds.push(`TR-${m[1]}`)
-    }
-  }
+  const searchIds=profileIdCandidates(q)
 
   if (searchIds.length === 0) {
     return NextResponse.json({ error: 'ID inválido. Digite apenas os números, ex: 12345.' }, { status: 400 })

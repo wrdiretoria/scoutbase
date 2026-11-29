@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'reac
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import CommunityIcon from '../feed/CommunityIcon'
-import { demoProfiles, demoPosts, demoOpportunities, demoCategories, demoPositions, demoRegions, demoPhoto, demoProfileById, demoRecommendations, type DemoProfile, type DemoPost } from '@/lib/demo-seed'
+import { demoProfiles, demoSquad, demoPosts, demoOpportunities, demoCategories, demoPositions, demoRegions, demoPhoto, demoProfileById, demoRecommendations, type DemoProfile, type DemoPost } from '@/lib/demo-seed'
 import s from './demo.module.css'
 
 type State = { likes:string[]; follows:string[]; posts:DemoPost[]; applications:string[] }
@@ -59,7 +59,7 @@ export default function DemoExperience({profileId,view='',query='',category='',p
       <img className={s.postPhoto} src={photo} alt="Cena esportiva sintética demonstrativa" loading="lazy"/>
     ) : <div className={s.mediaPlaceholder}><CommunityIcon name="video" size={30}/><strong>Mídia de treino demonstrativa</strong><span>Imagem sintética ainda não adicionada</span></div>}<footer><button type="button" aria-label={state.likes.includes(post.id)?'Remover curtida simulada':'Curtir publicação demonstrativa'} aria-pressed={state.likes.includes(post.id)} onClick={()=>toggle('likes',post.id)}><CommunityIcon name="heart"/>{post.likes+Number(state.likes.includes(post.id))}</button><button type="button" onClick={async()=>{try{await navigator.clipboard.writeText(window.location.origin+'/demo/perfil/'+author.id);setNotice('Link do perfil demonstrativo copiado.')}catch{setNotice('Não foi possível copiar o link.')}}}><CommunityIcon name="share"/>Compartilhar</button><small>Contadores fictícios</small></footer></article>}
   const selectedRole=view==='todos'?null:view==='treinadores'?'treinador':view==='scouts'?'scout':view==='projetos'?'projeto':'atleta'
-  const catalog=demoProfiles.filter(item=>(!selectedRole||item.role===selectedRole)&&(view!=='feminino'||item.gender==='Feminino')&&(!query||(item.name+' '+item.position+' '+item.city+' '+item.state).toLocaleLowerCase('pt-BR').includes(query.toLocaleLowerCase('pt-BR')))&&(!category||item.category===category)&&(!position||item.position===position)&&(!region||item.state===region))
+  const catalog=demoProfiles.filter(item=>(!selectedRole||item.role===selectedRole)&&(view!=='onze'||demoSquad.some(person=>person.id===item.id))&&(view!=='feminino'||item.gender==='Feminino')&&(!query||(item.name+' '+item.position+' '+item.city+' '+item.state).toLocaleLowerCase('pt-BR').includes(query.toLocaleLowerCase('pt-BR')))&&(!category||item.category===category)&&(!position||item.position===position)&&(!region||item.state===region))
   const isCatalog=!!view&&view!=='oportunidades'||!!query
   return <main className={s.page}>
     <div className={s.demoBar}><span>DEMONSTRAÇÃO · Perfis e números fictícios</span><button type="button" onClick={()=>{write(empty);sessionStorage.removeItem(homeKey);setShown(12);setNotice('Simulação reiniciada. Nenhum dado real foi alterado.')}}>Reiniciar</button></div>

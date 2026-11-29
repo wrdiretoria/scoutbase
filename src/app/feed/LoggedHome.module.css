@@ -5,7 +5,11 @@
   font-family:var(--font-dm-sans),Arial,sans-serif;
 }
 .page * { box-sizing:border-box; }
-.discoveryShelves { display:grid; gap:22px; margin-bottom:24px; }
+.opportunityTile { flex:0 0 230px; display:grid; gap:10px; padding:20px; border:1px solid #2a3e4b; border-radius:16px; background:linear-gradient(145deg,#12362d,#101e2c); text-decoration:none; scroll-snap-align:start; }
+.opportunityTile svg,.opportunityTile small { color:var(--green); }
+.opportunityTile span { font-size:12px; color:var(--mc-muted); }
+.discoveryShelves { display:grid; grid-template-columns:minmax(0,1fr); min-width:0; gap:22px; margin-bottom:24px; }
+.talentShelf { min-width:0; max-width:100%; }
 .shelfHeading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 12px; }
 .shelfHeading h2 { font-size:19px; letter-spacing:-.4px; margin:0; font-weight:850; }
 .shelfHeading a { display:flex; align-items:center; gap:4px; font-size:12px; color:var(--green)!important; text-decoration:none; white-space:nowrap; }

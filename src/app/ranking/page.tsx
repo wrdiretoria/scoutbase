@@ -1,3 +1,4 @@
+import { profileIdCandidates } from '@/lib/profile-id'
 /**
  * /ranking — Ranking público de todos os atletas auto-registrados
  * Server Component — busca dados via admin client (bypass RLS)
@@ -92,11 +93,8 @@ export default async function RankingPage({ searchParams }: Props) {
 
   const admin = createAdminClient()
 
-  const buscaPorId = typeof buscaFiltro === 'string' ? buscaFiltro.trim().toUpperCase().match(/^(?:(MC|TR)-?)?(\d{2,5})$/) : null
-  if (buscaPorId) {
-    const [, prefixo, digitos] = buscaPorId
-    const numero = digitos.padStart(5, '0')
-    const codigos = prefixo ? [`${prefixo}-${numero}`] : [numero, `MC-${numero}`, `TR-${numero}`]
+  const codigos=profileIdCandidates(typeof buscaFiltro==='string'?buscaFiltro:'')
+  if(codigos.length){
     const { data: perfis } = await admin.from('profiles').select('id, nome, athlete_id, avatar_url').in('athlete_id', codigos)
     if (perfis?.length) {
       return (

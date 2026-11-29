@@ -40,3 +40,6 @@ export function demoRecommendations(region: string, followed: string[] = []) {
   // Region + discovery rotation; no popularity score, so new profiles retain visibility.
   return demoProfiles.filter(profile=>profile.role==='atleta').sort((a,b)=>Number(b.state===region)-Number(a.state===region) || Number(!followed.includes(b.id))-Number(!followed.includes(a.id)) || a.id.localeCompare(b.id))
 }
+
+/** Eleven positions, all fictional and restricted to /demo. */
+export const demoSquad=demoProfiles.filter(profile=>profile.role==='atleta').slice(0,11)

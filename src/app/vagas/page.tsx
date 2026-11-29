@@ -103,7 +103,7 @@ export default async function VagasPage({ searchParams }: Props) {
             {rows.map(v => {
               const clube = clubePorId.get(v.club_id)
               return (
-                <div key={v.id} style={{
+                <div key={v.id} id={'vaga-'+v.id} style={{ scrollMarginTop:100,
                   background: 'var(--mc-surface)', border: '1px solid rgba(255,255,255,0.07)',
                   borderRadius: '16px', padding: '16px',
                 }}>

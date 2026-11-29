@@ -1,4 +1,4 @@
-import { createAdminClient } from '@/lib/supabase'
+import { createAdminClient, createServerClient } from '@/lib/supabase'
 import { NextResponse } from 'next/server'
 import { erroIdadeCadastroAtleta } from '@/lib/categoria'
 
@@ -14,6 +14,8 @@ async function gerarAthleteId(admin: ReturnType<typeof createAdminClient>): Prom
 
 export async function POST(req: Request) {
   try {
+    const {data:{user}}=await (await createServerClient()).auth.getUser()
+    if(!user)return NextResponse.json({error:'Não autenticado.'},{status:401})
     const { userId, dataNascimento, nome, escolaId, athleteId: preGeneratedId, recoveryEmail, avatarUrl } = await req.json() as {
       userId?: string
       dataNascimento?: string
@@ -27,6 +29,7 @@ export async function POST(req: Request) {
     if (!userId) {
       return NextResponse.json({ error: 'Dados ausentes.' }, { status: 400 })
     }
+    if(userId!==user.id)return NextResponse.json({error:'Acesso negado.'},{status:403})
     // Data de nascimento obrigatória e válida — sem ela o atleta fica sem categoria
     const erroNasc = erroIdadeCadastroAtleta(dataNascimento)
     if (erroNasc || !dataNascimento) {

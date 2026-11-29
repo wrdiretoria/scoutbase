@@ -23,6 +23,7 @@ export default function ThreadView({ conversationId, meId, otherUser }: {
 }) {
   const [mensagens, setMensagens] = useState<Mensagem[] | null>(null)
   const [texto, setTexto] = useState('')
+  const [erro,setErro]=useState('')
   const [sending, setSending] = useState(false)
   const [bloqueioUpgrade, setBloqueioUpgrade] = useState<string | null>(null)
   const fimRef = useRef<HTMLDivElement>(null)
@@ -39,9 +40,9 @@ export default function ThreadView({ conversationId, meId, otherUser }: {
   useEffect(() => {
     let ativo = true
     fetch(`/api/conversations/${conversationId}/messages`)
-      .then(res => res.json())
+      .then(async res=>{if(!res.ok)throw new Error('Não foi possível abrir esta conversa.');return res.json()})
       .then((data: { messages: Mensagem[] }) => { if (ativo) setMensagens(data.messages ?? []) })
-      .catch(() => { if (ativo) setMensagens([]) })
+      .catch(() => { if (ativo) setErro('Não foi possível carregar as mensagens. Recarregue a página para tentar novamente.') })
     return () => { ativo = false }
   }, [conversationId])
 
@@ -85,6 +86,7 @@ export default function ThreadView({ conversationId, meId, otherUser }: {
     if (!texto.trim() || sending) return
     setSending(true)
     setBloqueioUpgrade(null)
+    setErro('')
     const corpo = texto.trim()
     setTexto('')
     try {
@@ -99,6 +101,7 @@ export default function ThreadView({ conversationId, meId, otherUser }: {
       } else {
         const data = await res.json().catch(() => ({})) as { error?: string; code?: string }
         if (data.code === 'upgrade_required') setBloqueioUpgrade(data.error ?? 'Assine o Pro para enviar essa mensagem.')
+        setErro(data.error??'Não foi possível enviar a mensagem.')
         setTexto(corpo) // devolve o texto se falhou
       }
     } catch {
@@ -130,7 +133,8 @@ export default function ThreadView({ conversationId, meId, otherUser }: {
 
       {/* Mensagens */}
       <div style={{ minHeight: '320px', maxHeight: '480px', overflowY: 'auto', padding: '16px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-        {mensagens === null && (
+        {erro && <p role="alert" style={{color:'#fca5a5'}}>{erro}</p>}
+        {mensagens === null && !erro && (
           <p style={{ textAlign: 'center', fontSize: '12px', color: 'rgba(255,255,255,0.3)' }}>Carregando…</p>
         )}
         {mensagens !== null && mensagens.length === 0 && (
@@ -185,7 +189,7 @@ export default function ThreadView({ conversationId, meId, otherUser }: {
           onChange={e => setTexto(e.target.value)}
           placeholder="Escreva uma mensagem…"
           style={{
-            flex: 1, padding: '10px 14px', borderRadius: '100px', border: '1px solid rgba(255,255,255,0.1)',
+            flex: 1, minWidth:0, padding: '10px 14px', borderRadius: '100px', border: '1px solid rgba(255,255,255,0.1)',
             background: 'rgba(255,255,255,0.04)', color: 'white', fontSize: '13px', outline: 'none',
             fontFamily: 'system-ui, sans-serif',
           }}

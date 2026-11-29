@@ -7,6 +7,7 @@ import PwaInstallBanner from '@/components/IosPwaPrompt'
 import CommunityIcon, { type CommunityIconName } from './CommunityIcon'
 import OpportunitySpotlight from './OpportunitySpotlight'
 import DiscoveryShelves from './DiscoveryShelves'
+import OpportunityShelf from './OpportunityShelf'
 import styles from './LoggedHome.module.css'
 
 type Props = { user: { id: string; nome: string; avatarUrl: string | null }; role: string | undefined; city?: string }
@@ -49,6 +50,7 @@ export default function LoggedHome({ user, role, city }: Props) {
           </nav>
         </div>
         <DiscoveryShelves city={city}/>
+        <OpportunityShelf/>
         <FeedCenter cardStyle={{}} currentUser={user} enhanced mediaHref={mediaHref}/>
       </div>
       <aside className={styles.rightRail}>

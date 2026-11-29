@@ -3,13 +3,15 @@
  */
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
-import { createServerClient } from '@/lib/supabase'
+import { createAdminClient, createServerClient } from '@/lib/supabase'
+import { messagingAgeStatus } from '@/lib/athlete-messaging'
 import InboxList from './InboxList'
 
 export default async function MensagensPage() {
   const supabase = await createServerClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
+  if (!(await messagingAgeStatus(createAdminClient(),user.id)).eligible) redirect('/mensagens/idade')
 
   return (
     <main className="mc-screen" style={{ background: 'var(--mc-canvas)', minHeight: '100vh',  padding: '24px 20px 60px' }}>
