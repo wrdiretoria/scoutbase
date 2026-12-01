@@ -10,6 +10,7 @@ const dismissalKey = 'meucraque:install-dismissed'
 
 export default function PwaInstallBanner() {
   const [isIos, setIsIos] = useState(false)
+  const [instructions, setInstructions] = useState(false)
   const [dismissed, setDismissed] = useState(false)
   const [installPrompt, setInstallPrompt] = useState<InstallPrompt | null>(null)
 
@@ -72,7 +73,7 @@ export default function PwaInstallBanner() {
       <div style={{ flex: '1 1 145px' }}>
         <strong style={{ display: 'block', fontSize: 14 }}>Instalar MeuCraque</strong>
         <p style={{ margin: 0, fontSize: 12, color: '#c4d0c9' }}>
-          {installPrompt ? 'Adicione o app à sua tela inicial.' : 'No Safari, toque em Compartilhar → Adicionar à Tela de Início.'}
+          {installPrompt ? 'Adicione o app à sua tela inicial.' : 'No iPhone, a instalação é feita pelo menu do Safari.'}
         </p>
       </div>
       {installPrompt && (
@@ -81,10 +82,28 @@ export default function PwaInstallBanner() {
           Instalar
         </button>
       )}
+      {isIos && !installPrompt && (
+        <button type="button" className="mc-primary-action" aria-expanded={instructions}
+          aria-controls="ios-install-steps" onClick={() => setInstructions(!instructions)}
+          style={{ minHeight: 44, padding: '0 12px', border: 0, borderRadius: 10, fontWeight: 800, cursor: 'pointer' }}>
+          Como instalar
+        </button>
+      )}
       <button type="button" onClick={dismiss} aria-label="Fechar banner de instalação"
         style={{ width: 44, height: 44, border: 0, background: 'transparent', color: 'inherit', fontSize: 24, cursor: 'pointer' }}>
         <span aria-hidden="true">×</span>
       </button>
+      {isIos && instructions && (
+        <div id="ios-install-steps" style={{ flexBasis: '100%', fontSize: 14, lineHeight: 1.6 }}>
+          <ol style={{ margin: '4px 0', paddingLeft: 22 }}>
+            <li>Abra este site no Safari. Se estiver no Instagram ou WhatsApp, use o menu para abrir no navegador e escolha o Safari.</li>
+            <li>Toque em Compartilhar (quadrado com seta para cima). Dependendo da versão, abra primeiro o menu de mais opções.</li>
+            <li>Role as opções e toque em Adicionar à Tela de Início. Se não aparecer, toque em Editar Ações e adicione essa opção.</li>
+            <li>Se aparecer Abrir como App da Web, mantenha ativado. Toque em Adicionar.</li>
+          </ol>
+          <p style={{ margin: '6px 0 0' }}>Depois, abra o MeuCraque pelo ícone na tela inicial.</p>
+        </div>
+      )}
     </aside>
   )
 }
