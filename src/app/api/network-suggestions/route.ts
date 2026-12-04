@@ -5,7 +5,7 @@
  * Resposta: { suggestions: [{ id, nome, avatarUrl }] }
  */
 import { NextResponse } from 'next/server'
-import { createServerClient, createAdminClient } from '@/lib/supabase'
+import { createServerClient, createPublicAdminClient } from '@/lib/supabase'
 
 export async function GET() {
   try {
@@ -13,7 +13,7 @@ export async function GET() {
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return NextResponse.json({ suggestions: [] })
 
-    const admin = createAdminClient()
+    const admin = createPublicAdminClient()
 
     const { data: conexoes } = await admin
       .from('connections')

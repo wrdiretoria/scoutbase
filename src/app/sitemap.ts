@@ -1,5 +1,5 @@
 import { MetadataRoute } from 'next'
-import { createAdminClient } from '@/lib/supabase'
+import { createPublicAdminClient } from '@/lib/supabase'
 import { SERVER_BASE_URL } from '@/lib/base-url'
 
 const BASE = SERVER_BASE_URL
@@ -18,7 +18,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Perfis públicos dos atletas — query direta em profiles, sem listAllUsers
   try {
-    const admin = createAdminClient()
+    const admin = createPublicAdminClient()
     const { data: atletas } = await admin
       .from('profiles')
       .select('id, updated_at, created_at')

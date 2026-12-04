@@ -1,8 +1,12 @@
-﻿const BASE = process.env.ASAAS_SANDBOX === 'true'
+import { previewPaymentsAllowed } from '@/lib/payment-environment'
+const BASE = process.env.ASAAS_SANDBOX === 'true'
   ? 'https://sandbox.asaas.com/api/v3'
   : 'https://api.asaas.com/v3'
 
 async function req<T>(path: string, init: RequestInit = {}): Promise<T> {
+  if(!previewPaymentsAllowed(process.env)){
+    throw new Error('Pagamentos no Preview exigem Asaas Sandbox. Nenhuma cobrança de produção foi iniciada.')
+  }
   const res = await fetch(`${BASE}${path}`, {
     ...init,
     headers: {

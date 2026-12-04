@@ -1,4 +1,5 @@
 'use client'
+import { displayTrainerId } from '@/lib/profile-id'
 
 import { useState } from 'react'
 import Link from 'next/link'
@@ -39,7 +40,7 @@ export default function TreinadorRecuperarIdPage() {
     color: 'white', fontSize: '16px', outline: 'none', fontFamily: 'inherit',
   }
 
-  const idNumerico = result?.treinadorId?.replace('TR-', '') ?? ''
+  const idNumerico = displayTrainerId(result?.treinadorId)
 
   return (
     <main style={{

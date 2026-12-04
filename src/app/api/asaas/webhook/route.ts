@@ -1,3 +1,4 @@
+import { previewPaymentsAllowed } from '@/lib/payment-environment'
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase'
 import { upsertEntitlementPro, type EntityType } from '@/lib/entitlements'
@@ -20,6 +21,7 @@ type AsaasWebhookPayload = {
 
 export async function POST(req: NextRequest) {
   try {
+    if(!previewPaymentsAllowed(process.env))return NextResponse.json({error:'Pagamentos de teste exigem Asaas Sandbox e banco de teste isolado.'},{status:503})
     // Valida o token do webhook (Asaas envia no header asaas-access-token)
     const webhookToken = req.headers.get('asaas-access-token')
     const expectedToken = process.env.ASAAS_WEBHOOK_SECRET

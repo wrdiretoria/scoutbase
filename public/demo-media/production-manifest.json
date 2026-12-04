@@ -1,0 +1,819 @@
+{
+  "status": "awaiting-separate-image-production",
+  "environment": "demonstration-only",
+  "totalProfiles": 11,
+  "totalImages": 55,
+  "note": "Preserve existing identities. Physical appearance must be approved separately. Davi Henrique, 12, is not the existing first profile.",
+  "association": "After approval, set src/lib/demo-seed.ts profile.photos[0..4] to these URLs. Keep null until files exist. No real people or random remote photographs.",
+  "identityRules": [
+    "Same face, hair, skin tone and apparent age in all five images of one character",
+    "Distinct identity for every character",
+    "No contact information, club endorsement or verification claims",
+    "Strip EXIF/GPS; approve the crop at 390px"
+  ],
+  "profiles": [
+    {
+      "id": "demo-atleta-01",
+      "name": "João Vítor Lima",
+      "age": 8,
+      "gender": "Masculino",
+      "category": "Sub-9",
+      "position": "Goleiro",
+      "city": "Rio de Janeiro",
+      "state": "RJ",
+      "strengths": [
+        "Reflexos",
+        "Saída de bola",
+        "Posicionamento"
+      ],
+      "appearance": "Not defined in existing fixture; requires separate visual specification",
+      "images": [
+        {
+          "slot": "portrait",
+          "index": 0,
+          "repositoryPath": "public/demo-media/demo-atleta-01/portrait.webp",
+          "url": "/demo-media/demo-atleta-01/portrait.webp",
+          "format": "webp",
+          "width": 1200,
+          "height": 1600,
+          "maxBytes": 350000,
+          "status": "not-produced"
+        },
+        {
+          "slot": "training",
+          "index": 1,
+          "repositoryPath": "public/demo-media/demo-atleta-01/training.webp",
+          "url": "/demo-media/demo-atleta-01/training.webp",
+          "format": "webp",
+          "width": 1600,
+          "height": 1200,
+          "maxBytes": 350000,
+          "status": "not-produced"
+        },
+        {
+          "slot": "match",
+          "index": 2,
+          "repositoryPath": "public/demo-media/demo-atleta-01/match.webp",
+          "url": "/demo-media/demo-atleta-01/match.webp",
+          "format": "webp",
+          "width": 1600,
+          "height": 1200,
+          "maxBytes": 350000,
+          "status": "not-produced"
+        },
+        {
+          "slot": "skill",
+          "index": 3,
+          "repositoryPath": "public/demo-media/demo-atleta-01/skill.webp",
+          "url": "/demo-media/demo-atleta-01/skill.webp",
+          "format": "webp",
+          "width": 1600,
+          "height": 1200,
+          "maxBytes": 350000,
+          "status": "not-produced"
+        },
+        {
+          "slot": "team",
+          "index": 4,
+          "repositoryPath": "public/demo-media/demo-atleta-01/team.webp",
+          "url": "/demo-media/demo-atleta-01/team.webp",
+          "format": "webp",
+          "width": 1600,
+          "height": 1200,
+          "maxBytes": 350000,
+          "status": "not-produced"
+        }
+      ]
+    },
+    {
+      "id": "demo-atleta-02",
+      "name": "Rafaela Lima",
+      "age": 10,
+      "gender": "Feminino",
+      "category": "Sub-11",
+      "position": "Lateral direito",
+      "city": "Rio de Janeiro",
+      "state": "RJ",
+      "strengths": [
+        "Velocidade",
+        "Drible",
+        "Mudança de direção"
+      ],
+      "appearance": "Not defined in existing fixture; requires separate visual specification",
+      "images": [
+        {
+          "slot": "portrait",
+          "index": 0,
+          "repositoryPath": "public/demo-media/demo-atleta-02/portrait.webp",
+          "url": "/demo-media/demo-atleta-02/portrait.webp",
+          "format": "webp",
+          "width": 1200,
+          "height": 1600,
+          "maxBytes": 350000,
+          "status": "not-produced"
+        },
+        {
+          "slot": "training",
+          "index": 1,
+          "repositoryPath": "public/demo-media/demo-atleta-02/training.webp",
+          "url": "/demo-media/demo-atleta-02/training.webp",
+          "format": "webp",
+          "width": 1600,
+          "height": 1200,
+          "maxBytes": 350000,
+          "status": "not-produced"
+        },
+        {
+          "slot": "match",
+          "index": 2,
+          "repositoryPath": "public/demo-media/demo-atleta-02/match.webp",
+          "url": "/demo-media/demo-atleta-02/match.webp",
+          "format": "webp",
+          "width": 1600,
+          "height": 1200,
+          "maxBytes": 350000,
+          "status": "not-produced"
+        },
+        {
+          "slot": "skill",
+          "index": 3,
+          "repositoryPath": "public/demo-media/demo-atleta-02/skill.webp",
+          "url": "/demo-media/demo-atleta-02/skill.webp",
+          "format": "webp",
+          "width": 1600,
+          "height": 1200,
+          "maxBytes": 350000,
+          "status": "not-produced"
+        },
+        {
+          "slot": "team",
+          "index": 4,
+          "repositoryPath": "public/demo-media/demo-atleta-02/team.webp",
+          "url": "/demo-media/demo-atleta-02/team.webp",
+          "format": "webp",
+          "width": 1600,
+          "height": 1200,
+          "maxBytes": 350000,
+          "status": "not-produced"
+        }
+      ]
+    },
+    {
+      "id": "demo-atleta-03",
+      "name": "Miguel Lima",
+      "age": 12,
+      "gender": "Masculino",
+      "category": "Sub-13",
+      "position": "Zagueiro direito",
+      "city": "Rio de Janeiro",
+      "state": "RJ",
+      "strengths": [
+        "Marcação",
+        "Antecipação",
+        "Cobertura"
+      ],
+      "appearance": "Not defined in existing fixture; requires separate visual specification",
+      "images": [
+        {
+          "slot": "portrait",
+          "index": 0,
+          "repositoryPath": "public/demo-media/demo-atleta-03/portrait.webp",
+          "url": "/demo-media/demo-atleta-03/portrait.webp",
+          "format": "webp",
+          "width": 1200,
+          "height": 1600,
+          "maxBytes": 350000,
+          "status": "not-produced"
+        },
+        {
+          "slot": "training",
+          "index": 1,
+          "repositoryPath": "public/demo-media/demo-atleta-03/training.webp",
+          "url": "/demo-media/demo-atleta-03/training.webp",
+          "format": "webp",
+          "width": 1600,
+          "height": 1200,
+          "maxBytes": 350000,
+          "status": "not-produced"
+        },
+        {
+          "slot": "match",
+          "index": 2,
+          "repositoryPath": "public/demo-media/demo-atleta-03/match.webp",
+          "url": "/demo-media/demo-atleta-03/match.webp",
+          "format": "webp",
+          "width": 1600,
+          "height": 1200,
+          "maxBytes": 350000,
+          "status": "not-produced"
+        },
+        {
+          "slot": "skill",
+          "index": 3,
+          "repositoryPath": "public/demo-media/demo-atleta-03/skill.webp",
+          "url": "/demo-media/demo-atleta-03/skill.webp",
+          "format": "webp",
+          "width": 1600,
+          "height": 1200,
+          "maxBytes": 350000,
+          "status": "not-produced"
+        },
+        {
+          "slot": "team",
+          "index": 4,
+          "repositoryPath": "public/demo-media/demo-atleta-03/team.webp",
+          "url": "/demo-media/demo-atleta-03/team.webp",
+          "format": "webp",
+          "width": 1600,
+          "height": 1200,
+          "maxBytes": 350000,
+          "status": "not-produced"
+        }
+      ]
+    },
+    {
+      "id": "demo-atleta-04",
+      "name": "Alice Lima",
+      "age": 14,
+      "gender": "Feminino",
+      "category": "Sub-15",
+      "position": "Zagueiro esquerdo",
+      "city": "São Paulo",
+      "state": "SP",
+      "strengths": [
+        "Finalização",
+        "Posicionamento",
+        "Jogo coletivo"
+      ],
+      "appearance": "Not defined in existing fixture; requires separate visual specification",
+      "images": [
+        {
+          "slot": "portrait",
+          "index": 0,
+          "repositoryPath": "public/demo-media/demo-atleta-04/portrait.webp",
+          "url": "/demo-media/demo-atleta-04/portrait.webp",
+          "format": "webp",
+          "width": 1200,
+          "height": 1600,
+          "maxBytes": 350000,
+          "status": "not-produced"
+        },
+        {
+          "slot": "training",
+          "index": 1,
+          "repositoryPath": "public/demo-media/demo-atleta-04/training.webp",
+          "url": "/demo-media/demo-atleta-04/training.webp",
+          "format": "webp",
+          "width": 1600,
+          "height": 1200,
+          "maxBytes": 350000,
+          "status": "not-produced"
+        },
+        {
+          "slot": "match",
+          "index": 2,
+          "repositoryPath": "public/demo-media/demo-atleta-04/match.webp",
+          "url": "/demo-media/demo-atleta-04/match.webp",
+          "format": "webp",
+          "width": 1600,
+          "height": 1200,
+          "maxBytes": 350000,
+          "status": "not-produced"
+        },
+        {
+          "slot": "skill",
+          "index": 3,
+          "repositoryPath": "public/demo-media/demo-atleta-04/skill.webp",
+          "url": "/demo-media/demo-atleta-04/skill.webp",
+          "format": "webp",
+          "width": 1600,
+          "height": 1200,
+          "maxBytes": 350000,
+          "status": "not-produced"
+        },
+        {
+          "slot": "team",
+          "index": 4,
+          "repositoryPath": "public/demo-media/demo-atleta-04/team.webp",
+          "url": "/demo-media/demo-atleta-04/team.webp",
+          "format": "webp",
+          "width": 1600,
+          "height": 1200,
+          "maxBytes": 350000,
+          "status": "not-produced"
+        }
+      ]
+    },
+    {
+      "id": "demo-atleta-05",
+      "name": "Davi Lima",
+      "age": 16,
+      "gender": "Masculino",
+      "category": "Sub-17",
+      "position": "Lateral esquerdo",
+      "city": "São Paulo",
+      "state": "SP",
+      "strengths": [
+        "Domínio",
+        "Passe",
+        "Disciplina tática"
+      ],
+      "appearance": "Not defined in existing fixture; requires separate visual specification",
+      "images": [
+        {
+          "slot": "portrait",
+          "index": 0,
+          "repositoryPath": "public/demo-media/demo-atleta-05/portrait.webp",
+          "url": "/demo-media/demo-atleta-05/portrait.webp",
+          "format": "webp",
+          "width": 1200,
+          "height": 1600,
+          "maxBytes": 350000,
+          "status": "not-produced"
+        },
+        {
+          "slot": "training",
+          "index": 1,
+          "repositoryPath": "public/demo-media/demo-atleta-05/training.webp",
+          "url": "/demo-media/demo-atleta-05/training.webp",
+          "format": "webp",
+          "width": 1600,
+          "height": 1200,
+          "maxBytes": 350000,
+          "status": "not-produced"
+        },
+        {
+          "slot": "match",
+          "index": 2,
+          "repositoryPath": "public/demo-media/demo-atleta-05/match.webp",
+          "url": "/demo-media/demo-atleta-05/match.webp",
+          "format": "webp",
+          "width": 1600,
+          "height": 1200,
+          "maxBytes": 350000,
+          "status": "not-produced"
+        },
+        {
+          "slot": "skill",
+          "index": 3,
+          "repositoryPath": "public/demo-media/demo-atleta-05/skill.webp",
+          "url": "/demo-media/demo-atleta-05/skill.webp",
+          "format": "webp",
+          "width": 1600,
+          "height": 1200,
+          "maxBytes": 350000,
+          "status": "not-produced"
+        },
+        {
+          "slot": "team",
+          "index": 4,
+          "repositoryPath": "public/demo-media/demo-atleta-05/team.webp",
+          "url": "/demo-media/demo-atleta-05/team.webp",
+          "format": "webp",
+          "width": 1600,
+          "height": 1200,
+          "maxBytes": 350000,
+          "status": "not-produced"
+        }
+      ]
+    },
+    {
+      "id": "demo-atleta-06",
+      "name": "Ana Beatriz Lima",
+      "age": 8,
+      "gender": "Feminino",
+      "category": "Sub-9",
+      "position": "Volante",
+      "city": "São Paulo",
+      "state": "SP",
+      "strengths": [
+        "Passe curto",
+        "Visão de jogo",
+        "Movimentação"
+      ],
+      "appearance": "Not defined in existing fixture; requires separate visual specification",
+      "images": [
+        {
+          "slot": "portrait",
+          "index": 0,
+          "repositoryPath": "public/demo-media/demo-atleta-06/portrait.webp",
+          "url": "/demo-media/demo-atleta-06/portrait.webp",
+          "format": "webp",
+          "width": 1200,
+          "height": 1600,
+          "maxBytes": 350000,
+          "status": "not-produced"
+        },
+        {
+          "slot": "training",
+          "index": 1,
+          "repositoryPath": "public/demo-media/demo-atleta-06/training.webp",
+          "url": "/demo-media/demo-atleta-06/training.webp",
+          "format": "webp",
+          "width": 1600,
+          "height": 1200,
+          "maxBytes": 350000,
+          "status": "not-produced"
+        },
+        {
+          "slot": "match",
+          "index": 2,
+          "repositoryPath": "public/demo-media/demo-atleta-06/match.webp",
+          "url": "/demo-media/demo-atleta-06/match.webp",
+          "format": "webp",
+          "width": 1600,
+          "height": 1200,
+          "maxBytes": 350000,
+          "status": "not-produced"
+        },
+        {
+          "slot": "skill",
+          "index": 3,
+          "repositoryPath": "public/demo-media/demo-atleta-06/skill.webp",
+          "url": "/demo-media/demo-atleta-06/skill.webp",
+          "format": "webp",
+          "width": 1600,
+          "height": 1200,
+          "maxBytes": 350000,
+          "status": "not-produced"
+        },
+        {
+          "slot": "team",
+          "index": 4,
+          "repositoryPath": "public/demo-media/demo-atleta-06/team.webp",
+          "url": "/demo-media/demo-atleta-06/team.webp",
+          "format": "webp",
+          "width": 1600,
+          "height": 1200,
+          "maxBytes": 350000,
+          "status": "not-produced"
+        }
+      ]
+    },
+    {
+      "id": "demo-atleta-07",
+      "name": "Cauã Lima",
+      "age": 10,
+      "gender": "Masculino",
+      "category": "Sub-11",
+      "position": "Meia central",
+      "city": "Belo Horizonte",
+      "state": "MG",
+      "strengths": [
+        "Velocidade",
+        "Drible",
+        "Mudança de direção"
+      ],
+      "appearance": "Not defined in existing fixture; requires separate visual specification",
+      "images": [
+        {
+          "slot": "portrait",
+          "index": 0,
+          "repositoryPath": "public/demo-media/demo-atleta-07/portrait.webp",
+          "url": "/demo-media/demo-atleta-07/portrait.webp",
+          "format": "webp",
+          "width": 1200,
+          "height": 1600,
+          "maxBytes": 350000,
+          "status": "not-produced"
+        },
+        {
+          "slot": "training",
+          "index": 1,
+          "repositoryPath": "public/demo-media/demo-atleta-07/training.webp",
+          "url": "/demo-media/demo-atleta-07/training.webp",
+          "format": "webp",
+          "width": 1600,
+          "height": 1200,
+          "maxBytes": 350000,
+          "status": "not-produced"
+        },
+        {
+          "slot": "match",
+          "index": 2,
+          "repositoryPath": "public/demo-media/demo-atleta-07/match.webp",
+          "url": "/demo-media/demo-atleta-07/match.webp",
+          "format": "webp",
+          "width": 1600,
+          "height": 1200,
+          "maxBytes": 350000,
+          "status": "not-produced"
+        },
+        {
+          "slot": "skill",
+          "index": 3,
+          "repositoryPath": "public/demo-media/demo-atleta-07/skill.webp",
+          "url": "/demo-media/demo-atleta-07/skill.webp",
+          "format": "webp",
+          "width": 1600,
+          "height": 1200,
+          "maxBytes": 350000,
+          "status": "not-produced"
+        },
+        {
+          "slot": "team",
+          "index": 4,
+          "repositoryPath": "public/demo-media/demo-atleta-07/team.webp",
+          "url": "/demo-media/demo-atleta-07/team.webp",
+          "format": "webp",
+          "width": 1600,
+          "height": 1200,
+          "maxBytes": 350000,
+          "status": "not-produced"
+        }
+      ]
+    },
+    {
+      "id": "demo-atleta-08",
+      "name": "Luiza Lima",
+      "age": 12,
+      "gender": "Feminino",
+      "category": "Sub-13",
+      "position": "Meia atacante",
+      "city": "Belo Horizonte",
+      "state": "MG",
+      "strengths": [
+        "Marcação",
+        "Antecipação",
+        "Cobertura"
+      ],
+      "appearance": "Not defined in existing fixture; requires separate visual specification",
+      "images": [
+        {
+          "slot": "portrait",
+          "index": 0,
+          "repositoryPath": "public/demo-media/demo-atleta-08/portrait.webp",
+          "url": "/demo-media/demo-atleta-08/portrait.webp",
+          "format": "webp",
+          "width": 1200,
+          "height": 1600,
+          "maxBytes": 350000,
+          "status": "not-produced"
+        },
+        {
+          "slot": "training",
+          "index": 1,
+          "repositoryPath": "public/demo-media/demo-atleta-08/training.webp",
+          "url": "/demo-media/demo-atleta-08/training.webp",
+          "format": "webp",
+          "width": 1600,
+          "height": 1200,
+          "maxBytes": 350000,
+          "status": "not-produced"
+        },
+        {
+          "slot": "match",
+          "index": 2,
+          "repositoryPath": "public/demo-media/demo-atleta-08/match.webp",
+          "url": "/demo-media/demo-atleta-08/match.webp",
+          "format": "webp",
+          "width": 1600,
+          "height": 1200,
+          "maxBytes": 350000,
+          "status": "not-produced"
+        },
+        {
+          "slot": "skill",
+          "index": 3,
+          "repositoryPath": "public/demo-media/demo-atleta-08/skill.webp",
+          "url": "/demo-media/demo-atleta-08/skill.webp",
+          "format": "webp",
+          "width": 1600,
+          "height": 1200,
+          "maxBytes": 350000,
+          "status": "not-produced"
+        },
+        {
+          "slot": "team",
+          "index": 4,
+          "repositoryPath": "public/demo-media/demo-atleta-08/team.webp",
+          "url": "/demo-media/demo-atleta-08/team.webp",
+          "format": "webp",
+          "width": 1600,
+          "height": 1200,
+          "maxBytes": 350000,
+          "status": "not-produced"
+        }
+      ]
+    },
+    {
+      "id": "demo-atleta-09",
+      "name": "Pedro Lima",
+      "age": 14,
+      "gender": "Masculino",
+      "category": "Sub-15",
+      "position": "Ponta direita",
+      "city": "Belo Horizonte",
+      "state": "MG",
+      "strengths": [
+        "Finalização",
+        "Posicionamento",
+        "Jogo coletivo"
+      ],
+      "appearance": "Not defined in existing fixture; requires separate visual specification",
+      "images": [
+        {
+          "slot": "portrait",
+          "index": 0,
+          "repositoryPath": "public/demo-media/demo-atleta-09/portrait.webp",
+          "url": "/demo-media/demo-atleta-09/portrait.webp",
+          "format": "webp",
+          "width": 1200,
+          "height": 1600,
+          "maxBytes": 350000,
+          "status": "not-produced"
+        },
+        {
+          "slot": "training",
+          "index": 1,
+          "repositoryPath": "public/demo-media/demo-atleta-09/training.webp",
+          "url": "/demo-media/demo-atleta-09/training.webp",
+          "format": "webp",
+          "width": 1600,
+          "height": 1200,
+          "maxBytes": 350000,
+          "status": "not-produced"
+        },
+        {
+          "slot": "match",
+          "index": 2,
+          "repositoryPath": "public/demo-media/demo-atleta-09/match.webp",
+          "url": "/demo-media/demo-atleta-09/match.webp",
+          "format": "webp",
+          "width": 1600,
+          "height": 1200,
+          "maxBytes": 350000,
+          "status": "not-produced"
+        },
+        {
+          "slot": "skill",
+          "index": 3,
+          "repositoryPath": "public/demo-media/demo-atleta-09/skill.webp",
+          "url": "/demo-media/demo-atleta-09/skill.webp",
+          "format": "webp",
+          "width": 1600,
+          "height": 1200,
+          "maxBytes": 350000,
+          "status": "not-produced"
+        },
+        {
+          "slot": "team",
+          "index": 4,
+          "repositoryPath": "public/demo-media/demo-atleta-09/team.webp",
+          "url": "/demo-media/demo-atleta-09/team.webp",
+          "format": "webp",
+          "width": 1600,
+          "height": 1200,
+          "maxBytes": 350000,
+          "status": "not-produced"
+        }
+      ]
+    },
+    {
+      "id": "demo-atleta-10",
+      "name": "Maria Clara Lima",
+      "age": 16,
+      "gender": "Feminino",
+      "category": "Sub-17",
+      "position": "Ponta esquerda",
+      "city": "Salvador",
+      "state": "BA",
+      "strengths": [
+        "Domínio",
+        "Passe",
+        "Disciplina tática"
+      ],
+      "appearance": "Not defined in existing fixture; requires separate visual specification",
+      "images": [
+        {
+          "slot": "portrait",
+          "index": 0,
+          "repositoryPath": "public/demo-media/demo-atleta-10/portrait.webp",
+          "url": "/demo-media/demo-atleta-10/portrait.webp",
+          "format": "webp",
+          "width": 1200,
+          "height": 1600,
+          "maxBytes": 350000,
+          "status": "not-produced"
+        },
+        {
+          "slot": "training",
+          "index": 1,
+          "repositoryPath": "public/demo-media/demo-atleta-10/training.webp",
+          "url": "/demo-media/demo-atleta-10/training.webp",
+          "format": "webp",
+          "width": 1600,
+          "height": 1200,
+          "maxBytes": 350000,
+          "status": "not-produced"
+        },
+        {
+          "slot": "match",
+          "index": 2,
+          "repositoryPath": "public/demo-media/demo-atleta-10/match.webp",
+          "url": "/demo-media/demo-atleta-10/match.webp",
+          "format": "webp",
+          "width": 1600,
+          "height": 1200,
+          "maxBytes": 350000,
+          "status": "not-produced"
+        },
+        {
+          "slot": "skill",
+          "index": 3,
+          "repositoryPath": "public/demo-media/demo-atleta-10/skill.webp",
+          "url": "/demo-media/demo-atleta-10/skill.webp",
+          "format": "webp",
+          "width": 1600,
+          "height": 1200,
+          "maxBytes": 350000,
+          "status": "not-produced"
+        },
+        {
+          "slot": "team",
+          "index": 4,
+          "repositoryPath": "public/demo-media/demo-atleta-10/team.webp",
+          "url": "/demo-media/demo-atleta-10/team.webp",
+          "format": "webp",
+          "width": 1600,
+          "height": 1200,
+          "maxBytes": 350000,
+          "status": "not-produced"
+        }
+      ]
+    },
+    {
+      "id": "demo-atleta-11",
+      "name": "Gabriel Souza",
+      "age": 8,
+      "gender": "Masculino",
+      "category": "Sub-9",
+      "position": "Centroavante",
+      "city": "Salvador",
+      "state": "BA",
+      "strengths": [
+        "Passe curto",
+        "Visão de jogo",
+        "Movimentação"
+      ],
+      "appearance": "Not defined in existing fixture; requires separate visual specification",
+      "images": [
+        {
+          "slot": "portrait",
+          "index": 0,
+          "repositoryPath": "public/demo-media/demo-atleta-11/portrait.webp",
+          "url": "/demo-media/demo-atleta-11/portrait.webp",
+          "format": "webp",
+          "width": 1200,
+          "height": 1600,
+          "maxBytes": 350000,
+          "status": "not-produced"
+        },
+        {
+          "slot": "training",
+          "index": 1,
+          "repositoryPath": "public/demo-media/demo-atleta-11/training.webp",
+          "url": "/demo-media/demo-atleta-11/training.webp",
+          "format": "webp",
+          "width": 1600,
+          "height": 1200,
+          "maxBytes": 350000,
+          "status": "not-produced"
+        },
+        {
+          "slot": "match",
+          "index": 2,
+          "repositoryPath": "public/demo-media/demo-atleta-11/match.webp",
+          "url": "/demo-media/demo-atleta-11/match.webp",
+          "format": "webp",
+          "width": 1600,
+          "height": 1200,
+          "maxBytes": 350000,
+          "status": "not-produced"
+        },
+        {
+          "slot": "skill",
+          "index": 3,
+          "repositoryPath": "public/demo-media/demo-atleta-11/skill.webp",
+          "url": "/demo-media/demo-atleta-11/skill.webp",
+          "format": "webp",
+          "width": 1600,
+          "height": 1200,
+          "maxBytes": 350000,
+          "status": "not-produced"
+        },
+        {
+          "slot": "team",
+          "index": 4,
+          "repositoryPath": "public/demo-media/demo-atleta-11/team.webp",
+          "url": "/demo-media/demo-atleta-11/team.webp",
+          "format": "webp",
+          "width": 1600,
+          "height": 1200,
+          "maxBytes": 350000,
+          "status": "not-produced"
+        }
+      ]
+    }
+  ]
+}

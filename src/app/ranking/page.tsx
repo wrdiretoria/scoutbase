@@ -1,3 +1,4 @@
+import { displayTrainerId } from '@/lib/profile-id'
 import { profileIdCandidates } from '@/lib/profile-id'
 /**
  * /ranking — Ranking público de todos os atletas auto-registrados
@@ -6,7 +7,7 @@ import { profileIdCandidates } from '@/lib/profile-id'
 
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import { createAdminClient } from '@/lib/supabase'
+import { createPublicAdminClient } from '@/lib/supabase'
 import { listAllUsers } from '@/lib/auth'
 import { fetchOvrMap } from '@/lib/ovr'
 import { getBoostedProfileIds } from '@/lib/boosts'
@@ -91,7 +92,7 @@ export default async function RankingPage({ searchParams }: Props) {
   const { categoria: categoriaFiltro, posicao: posicaoFiltro, cidade: cidadeFiltro, bairro: bairroFiltro, estado: estadoFiltro, pais: paisFiltro, q: buscaFiltro, ordem: ordemFiltro } = params
   const aba: Aba = ordemFiltro === 'semana' || ordemFiltro === 'novos' || ordemFiltro === 'visitados' ? ordemFiltro : 'ranking'
 
-  const admin = createAdminClient()
+  const admin = createPublicAdminClient()
 
   const codigos=profileIdCandidates(typeof buscaFiltro==='string'?buscaFiltro:'')
   if(codigos.length){
@@ -122,7 +123,7 @@ export default async function RankingPage({ searchParams }: Props) {
                     </span>
                     <div style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
                     <strong>{perfil.nome || tipo}</strong>
-                    <span style={{ display: 'block', marginTop: 4, color: 'var(--mc-muted)' }}>{tipo} · {treinador ? perfil.athlete_id?.replace(/^TR-0*(?=\d{2}$)/, '').replace(/^TR-/, '') : perfil.athlete_id}</span>
+                    <span style={{ display: 'block', marginTop: 4, color: 'var(--mc-muted)' }}>{tipo} · {treinador ? displayTrainerId(perfil.athlete_id) : perfil.athlete_id}</span>
                     </div>
                   </Link>
                 </li>

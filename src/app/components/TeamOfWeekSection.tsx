@@ -4,7 +4,7 @@
  */
 
 import Link from 'next/link'
-import { createAdminClient } from '@/lib/supabase'
+import { createPublicAdminClient } from '@/lib/supabase'
 import { fetchOvrMap } from '@/lib/ovr'
 import { listAllUsers } from '@/lib/auth'
 
@@ -69,7 +69,7 @@ export default async function TeamOfWeekSection() {
   let topAtletas: TopAtleta[] = []
 
   try {
-    const admin = createAdminClient()
+    const admin = createPublicAdminClient()
     const [authUsers, ovrMap, profilesRes] = await Promise.all([
       listAllUsers(admin),
       fetchOvrMap(admin),

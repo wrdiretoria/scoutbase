@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createAdminClient } from '@/lib/supabase'
+import { createPublicAdminClient } from '@/lib/supabase'
 import { fetchOvrMapByUuid } from '@/lib/ovr'
 import { categoriaDoAtleta } from '@/lib/categoria'
 
@@ -23,7 +23,7 @@ export async function GET(req: NextRequest) {
   const limit  = parseInt(searchParams.get('limit')  ?? '6',  10)
 
   try {
-    const admin = createAdminClient()
+    const admin = createPublicAdminClient()
 
     // ── DESTAQUES: top OVR (OVR oficial, cacheado 60s) ───────────────────────────
     if (tipo === 'destaques') {

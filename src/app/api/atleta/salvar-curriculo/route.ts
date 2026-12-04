@@ -1,5 +1,6 @@
 import { createAdminClient, createServerClient } from '@/lib/supabase'
 import { NextResponse } from 'next/server'
+import { erroIdadeCadastroAtleta } from '@/lib/categoria'
 
 export async function POST(req: Request) {
   try {
@@ -28,24 +29,15 @@ export async function POST(req: Request) {
 
     const admin = createAdminClient()
 
-    // Bloqueia edição de currículo se atleta já completou 18 anos
-    const { data: profileData } = await admin
+    const { data: profileData, error: profileError } = await admin
       .from('profiles')
       .select('data_nascimento')
       .eq('id', userId)
       .maybeSingle()
-
-    if (profileData?.data_nascimento) {
-      const nasc = new Date(profileData.data_nascimento)
-      const hoje = new Date()
-      const idade = hoje.getFullYear() - nasc.getFullYear() -
-        (hoje < new Date(hoje.getFullYear(), nasc.getMonth(), nasc.getDate()) ? 1 : 0)
-      if (idade >= 18) {
-        return NextResponse.json({
-          error: 'Perfil bloqueado para edição. O Meu Craque é exclusivo para atletas sub-18. Seu histórico e avaliações permanecem salvos.',
-        }, { status: 403 })
-      }
-    }
+    if (profileError) return NextResponse.json({ error: 'Não foi possível consultar seu perfil. Tente novamente.' }, { status: 503 })
+    if (!profileData) return NextResponse.json({ error: 'Perfil não encontrado.' }, { status: 404 })
+    const ageError = erroIdadeCadastroAtleta(profileData.data_nascimento)
+    if (ageError) return NextResponse.json({ error: ageError }, { status: 400 })
 
     const patch: Record<string, unknown> = {}
     if (bio         !== undefined) patch.bio          = bio         || null

@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import { useEffect, useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
@@ -126,26 +126,8 @@ export default function TreinadorPerfilPage() {
 
       setNomeEscola(user.user_metadata?.nome_escola ?? '')
 
-      // ── Métricas — graceful fallback se tabela não existir ──
-      try {
-        const { count: av } = await supabase
-          .from('avaliacoes')
-          .select('*', { count: 'exact', head: true })
-          .eq('professor_id', user.id)
-
-        const { count: at } = await supabase
-          .from('avaliacoes')
-          .select('aluno_id', { count: 'exact', head: true })
-          .eq('professor_id', user.id)
-
-        const { count: de } = await supabase
-          .from('avaliacoes')
-          .select('*', { count: 'exact', head: true })
-          .eq('professor_id', user.id)
-          .gte('nota_geral', 70)
-
-        setMetricas({ avaliacoes: av ?? 0, atletas: at ?? 0, destaques: de ?? 0 })
-      } catch { /* tabela avaliacoes ainda não criada — zeros são honestos */ }
+      const metricResponse=await fetch('/api/treinador/metricas',{cache:'no-store'})
+      if(metricResponse.ok)setMetricas(await metricResponse.json())
 
       setLoading(false)
       clearTimeout(safetyTimeout)

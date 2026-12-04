@@ -240,7 +240,7 @@ export default function PlanosPage() {
             periodo="/mês"
             subtitulo="Pra escolinhas e clubes com captação ativa."
             features={[
-              '🏟  Página verificada da instituição',
+              '🏟  Página institucional — selo após conferência do CNPJ e responsável',
               '💼  Peneiras e vagas ilimitadas',
               '🗂  Banco de talentos filtrado',
               '📊  Painel de candidatos por vaga',
@@ -303,7 +303,7 @@ export default function PlanosPage() {
             },
             {
               q: 'Quem pode assinar o plano institucional?',
-              a: 'Qualquer conta de treinador ou escolinha — não existe um tipo de conta "clube" separado, a página do clube e as vagas ficam vinculadas à sua própria conta de treinador.',
+              a: 'Clubes e escolinhas têm cadastro institucional próprio, separado da conta pessoal de treinador. CNPJ é opcional no cadastro; o selo depende da conferência do CNPJ e do vínculo do responsável. O plano não concede verificação automática nem substitui a autorização para publicar vagas. Treinadores e contas de escola compatíveis também podem contratar o produto.',
             },
             {
               q: 'A busca para scouts é gratuita?',

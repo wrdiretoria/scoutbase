@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server'
-import { createAdminClient } from '@/lib/supabase'
+import { createPublicAdminClient } from '@/lib/supabase'
 
 export const revalidate = 30
 
 export async function GET() {
   try {
-    const admin = createAdminClient()
+    const admin = createPublicAdminClient()
 
     const [atletasRes, avsRes] = await Promise.all([
       admin.from('profiles').select('id', { count: 'exact', head: true }).like('athlete_id', 'MC-%'),

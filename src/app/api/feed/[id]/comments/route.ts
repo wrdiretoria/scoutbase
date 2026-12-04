@@ -6,7 +6,7 @@
  * Cria um comentário. Body: { body }
  */
 import { NextRequest, NextResponse } from 'next/server'
-import { createServerClient, createAdminClient } from '@/lib/supabase'
+import { createServerClient, createPublicAdminClient, createAdminClient } from '@/lib/supabase'
 
 export async function GET(
   _req: Request,
@@ -16,7 +16,7 @@ export async function GET(
     const { id } = await context.params
     if (!id) return NextResponse.json({ error: 'ID ausente.' }, { status: 400 })
 
-    const admin = createAdminClient()
+    const admin = createPublicAdminClient()
     const { data: comentarios, error } = await admin
       .from('feed_comments')
       .select('id, user_id, body, created_at')

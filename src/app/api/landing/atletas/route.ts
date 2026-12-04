@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { createAdminClient } from '@/lib/supabase'
+import { createPublicAdminClient } from '@/lib/supabase'
 
 export const revalidate = 30
 
@@ -17,7 +17,7 @@ export type HeroAtleta = {
 
 export async function GET() {
   try {
-    const admin = createAdminClient()
+    const admin = createPublicAdminClient()
 
     // Últimas 20 avaliações com scout_score
     const { data: avs } = await admin

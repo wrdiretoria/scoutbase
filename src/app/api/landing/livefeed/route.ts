@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { atributosDaAvaliacao } from '@/lib/escala'
-import { createAdminClient } from '@/lib/supabase'
+import { createPublicAdminClient } from '@/lib/supabase'
 import { fetchOvrMapByUuid } from '@/lib/ovr'
 
 export const revalidate = 30
@@ -30,7 +30,7 @@ export async function GET(req: Request) {
   const limit  = Math.min(parseInt(searchParams.get('limit') ?? '8', 10), 30)
   const fetchN = limit + 5   // busca extra para calcular hasMore
 
-  const admin  = createAdminClient()
+  const admin  = createPublicAdminClient()
   const events: FeedEvent[] = []
 
   try {

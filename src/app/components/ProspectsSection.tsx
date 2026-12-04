@@ -1,6 +1,6 @@
 // Server Component — dados reais do Supabase
 import Link from 'next/link'
-import { createAdminClient } from '@/lib/supabase'
+import { createPublicAdminClient } from '@/lib/supabase'
 import { fetchOvrMap } from '@/lib/ovr'
 import { listAllUsers } from '@/lib/auth'
 
@@ -105,7 +105,7 @@ const PALETTES = [
 
 async function fetchTopProspects(): Promise<ProspectData[]> {
   try {
-    const admin = createAdminClient()
+    const admin = createPublicAdminClient()
 
     // Top avaliações ordenadas por scout_score
     const { data: avs } = await admin

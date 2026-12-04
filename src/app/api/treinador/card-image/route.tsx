@@ -6,7 +6,7 @@
 
 import { ImageResponse } from 'next/og'
 import { NextRequest } from 'next/server'
-import { createAdminClient } from '@/lib/supabase'
+import { createPublicAdminClient } from '@/lib/supabase'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -20,7 +20,7 @@ export async function GET(req: NextRequest) {
   const userId = searchParams.get('id')
   if (!userId) return new Response('id obrigatório', { status: 400 })
 
-  const admin = createAdminClient()
+  const admin = createPublicAdminClient()
   const { data: profile } = await admin.from('profiles').select('*').eq('id', userId).single()
   const p = profile as Record<string, unknown> | null
 
