@@ -23,7 +23,7 @@ export default function PublicDiscoveryHome(){
       <div className={styles.center}>
         <PwaInstallBanner/>
         <OpportunitySpotlight mediaHref="/cadastro" trainer={false} athlete={false} guest/>
-        <div className={styles.storyBand}><FeedStories compact user={null}/></div>
+        <div className={styles.storyBand}><FeedStories compact user={null}/><nav className={styles.quickCircles} aria-label="Descobrir na comunidade"><Link href="/ranking"><span><CommunityIcon name="user" size={27}/></span>Atletas</Link><Link href="/treinadores"><span><CommunityIcon name="trophy" size={27}/></span>Treinadores</Link><Link href="/scouts"><span><CommunityIcon name="scout" size={27}/></span>Scouts</Link><Link href="/vagas"><span><CommunityIcon name="club" size={27}/></span>Oportunidades</Link></nav></div>
         <DiscoveryShelves/>
         <OpportunityShelf/>
         <h2 style={{fontSize:21}}>Novidades da comunidade</h2>

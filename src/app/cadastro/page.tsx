@@ -1,4 +1,4 @@
-﻿// Server Component — tela de escolha de perfil
+// Server Component — tela de escolha de perfil
 import Link from 'next/link'
 
 export default function EscolhaPerfilPage() {
@@ -78,16 +78,13 @@ export default function EscolhaPerfilPage() {
         </Link>
 
         <Link href="/scout/cadastro" className="perfil-card">
-          <div style={{fontSize:32}}>🔍</div>
-          <div><p style={{margin:0,fontSize:18,fontWeight:800}}>Sou scout</p>
-            <p style={{margin:'4px 0 0',fontSize:13,color:'var(--mc-muted)',lineHeight:1.5}}>Encontre atletas, acompanhe seus lances e salve seus favoritos. Conta gratuita.</p></div>
-          <span style={{color:'var(--mc-accent)',fontWeight:700}}>Criar conta de scout →</span>
+          <div style={{fontSize:32}}>🔍</div><div><p style={{margin:0,fontSize:18,fontWeight:800}}>Sou scout</p><p style={{margin:'4px 0 0',fontSize:13,color:'var(--mc-muted)',lineHeight:1.5}}>Busque atletas, organize seus favoritos e acompanhe novos talentos. Cadastro gratuito.</p></div><span style={{color:'var(--mc-accent)',fontWeight:700}}>Criar conta de scout →</span>
         </Link>
         <Link href="/clube/cadastro" className="perfil-card">
           <div style={{ fontSize: 32 }}>🏟️</div>
           <div>
             <p style={{ margin: 0, fontSize: 18, fontWeight: 800 }}>Clube ou Escolinha</p>
-            <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--mc-muted)', lineHeight: 1.5 }}>Cadastre a instituição e seu responsável. CNPJ é opcional; o selo depende de conferência.</p>
+            <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--mc-muted)', lineHeight: 1.5 }}>Identifique a instituição e seu responsável. Escolinhas independentes podem se cadastrar sem CNPJ.</p>
           </div>
           <span style={{ color: '#69b8ff', fontWeight: 700 }}>Criar perfil institucional →</span>
         </Link>
