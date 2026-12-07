@@ -17,7 +17,7 @@ const dmSans = DM_Sans({
 
 export const metadata: Metadata = {
   title: "Meu Craque — Perfil Oficial de Atleta de Futebol",
-  description: "Crie seu perfil gratuito, receba avaliações de treinadores e seja descoberto por scouts e clubes de futebol do mundo inteiro.",
+  description: "Organize seu currículo esportivo, adicione links dos seus lances e compartilhe seu perfil com a comunidade do futebol.",
   keywords: [
     "perfil atleta futebol", "scout futebol brasil", "avaliação atleta",
     "futebol de base", "ser descoberto futebol", "ranking atletas",
@@ -34,7 +34,7 @@ export const metadata: Metadata = {
     url: SERVER_BASE_URL,
     siteName: "Meu Craque",
     title: "Meu Craque — Perfil Oficial de Atleta de Futebol",
-    description: "Crie seu perfil gratuito e seja descoberto por scouts e clubes de futebol do mundo inteiro.",
+    description: "Seu currículo esportivo, seus lances e sua trajetória em um perfil para compartilhar.",
     images: ["/opengraph-image"],
   },
   twitter: {
