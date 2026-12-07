@@ -1,10 +1,11 @@
-'use client'
+﻿'use client'
 
 import { useEffect, useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase'
 import TreinadorBottomNav from '@/components/TreinadorBottomNav'
+import LogoutButton from '@/components/LogoutButton'
 
 async function compressImage(file: File, maxPx = 900, quality = 0.82): Promise<Blob> {
   return new Promise((resolve) => {
@@ -126,8 +127,26 @@ export default function TreinadorPerfilPage() {
 
       setNomeEscola(user.user_metadata?.nome_escola ?? '')
 
-      const metricResponse=await fetch('/api/treinador/metricas',{cache:'no-store'})
-      if(metricResponse.ok)setMetricas(await metricResponse.json())
+      // ── Métricas — graceful fallback se tabela não existir ──
+      try {
+        const { count: av } = await supabase
+          .from('avaliacoes')
+          .select('*', { count: 'exact', head: true })
+          .eq('professor_id', user.id)
+
+        const { count: at } = await supabase
+          .from('avaliacoes')
+          .select('aluno_id', { count: 'exact', head: true })
+          .eq('professor_id', user.id)
+
+        const { count: de } = await supabase
+          .from('avaliacoes')
+          .select('*', { count: 'exact', head: true })
+          .eq('professor_id', user.id)
+          .gte('nota_geral', 70)
+
+        setMetricas({ avaliacoes: av ?? 0, atletas: at ?? 0, destaques: de ?? 0 })
+      } catch { /* tabela avaliacoes ainda não criada — zeros são honestos */ }
 
       setLoading(false)
       clearTimeout(safetyTimeout)
@@ -306,6 +325,7 @@ export default function TreinadorPerfilPage() {
           }}>
             Editar ✏
           </Link>
+          <LogoutButton />
         </div>
 
         {/* ══════════════════════════════════════
