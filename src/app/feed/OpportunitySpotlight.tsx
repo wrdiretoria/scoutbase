@@ -12,7 +12,9 @@ export default function OpportunitySpotlight({ mediaHref, trainer, athlete, gues
   ]
   const current = slides[slide]
   return <section className={styles.spotlight} aria-label="Destaques do MeuCraque" aria-roledescription="carrossel">
+    <link rel="preload" as="image" href="/_next/image?url=%2Fimages%2Fhero-player-faithful.png&w=1080&q=75"/>
     <div className={styles.spotlightPhoto} aria-hidden="true" />
+    <span className={styles.illustrationLabel}>Imagem ilustrativa</span>
     <div className={styles.spotlightCopy}><small>{current.kicker}</small><h1>{current.title}</h1><p>{current.text}</p>
       <Link href={current.href}>{current.action}<CommunityIcon name="arrow" size={19}/></Link>
     </div>
