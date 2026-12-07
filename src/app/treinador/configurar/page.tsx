@@ -1,4 +1,6 @@
-﻿'use client'
+'use client'
+import { displayTrainerId } from '@/lib/profile-id'
+
 
 import Link from 'next/link'
 
@@ -780,10 +782,10 @@ export default function TreinadorConfigurarPage() {
                   Seu ID de treinador
                 </p>
                 <p style={{ margin: '0 0 4px', fontSize: '44px', fontWeight: 900, color: 'white', letterSpacing: '0.1em', lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>
-                  {treinadorId.replace('TR-', '')}
+                  {displayTrainerId(treinadorId)}
                 </p>
                 <p style={{ margin: 0, fontSize: '12px', fontWeight: 700, color: 'rgba(251,191,36,0.6)', letterSpacing: '0.05em' }}>
-                  TR-{treinadorId.replace('TR-', '')}
+                  TR-{displayTrainerId(treinadorId)}
                 </p>
                 <p style={{ margin: '6px 0 0', fontSize: '11px', color: 'rgba(255,150,0,0.65)', fontWeight: 600 }}>
                   ⚠️ Guarde este número — atletas usam ele para te encontrar

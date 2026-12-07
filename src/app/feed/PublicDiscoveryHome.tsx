@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import FeedCenter from './FeedCenter'
+import PublicActivityFeed from './PublicActivityFeed'
 import FeedStories from './FeedStories'
 import DiscoveryShelves from './DiscoveryShelves'
 import CommunityIcon from './CommunityIcon'
@@ -23,13 +23,14 @@ export default function PublicDiscoveryHome(){
       <div className={styles.center}>
         <PwaInstallBanner/>
         <OpportunitySpotlight mediaHref="/cadastro" trainer={false} athlete={false} guest/>
-        <div className={styles.storyBand}><FeedStories compact user={null}/></div>
+        <div className={styles.storyBand}><FeedStories compact user={null}/><nav className={styles.quickCircles} aria-label="Descobrir na comunidade"><Link href="/ranking"><span><CommunityIcon name="user" size={27}/></span>Atletas</Link><Link href="/treinadores"><span><CommunityIcon name="trophy" size={27}/></span>Treinadores</Link><Link href="/scouts"><span><CommunityIcon name="scout" size={27}/></span>Scouts</Link><Link href="/vagas"><span><CommunityIcon name="club" size={27}/></span>Oportunidades</Link></nav></div>
         <DiscoveryShelves/>
         <OpportunityShelf/>
-        <h2 style={{fontSize:21}}>Acontecendo na comunidade</h2>
-        <FeedCenter cardStyle={{}} currentUser={null}/>
+        <h2 style={{fontSize:21}}>Novidades da comunidade</h2>
+        <PublicActivityFeed/>
+        <section className={styles.railCard} aria-label="Como funciona o MeuCraque"><h2>Seu perfil, suas escolhas.</h2><p>Monte seu currículo esportivo, organize seus vídeos por link e compartilhe seu jogo. Para atletas menores de idade, o cadastro exige a declaração do responsável legal.</p><p>As mensagens internas exigem maioridade confirmada dos dois participantes.</p><Link href="/sobre" className={styles.railCta}>Conheça o MeuCraque e suas regras →</Link></section>
       </div>
-      <aside className={styles.rightRail}><section className={styles.railCard}><span className={styles.eyebrow}>MOSTRE SEU JOGO</span><h2>Seu futebol tem uma história.</h2><p>Organize seus lances, compartilhe seu perfil e conheça pessoas do futebol.</p><Link href="/cadastro" className={styles.railCta}>Criar meu perfil <CommunityIcon name="arrow"/></Link></section><footer className={styles.footer}><Link href="/termos">Termos de uso</Link><Link href="/demo?view=onze">Conhecer a demonstração</Link></footer></aside>
+      <aside className={styles.rightRail}><section className={styles.railCard}><span className={styles.eyebrow}>MOSTRE SEU JOGO</span><h2>Seu futebol tem uma história.</h2><p>Organize seus lances, compartilhe seu perfil e conheça pessoas do futebol.</p><Link href="/cadastro" className={styles.railCta}>Criar meu perfil <CommunityIcon name="arrow"/></Link></section><footer className={styles.footer}><Link href="/sobre">Sobre o MeuCraque</Link><Link href="/termos">Termos e privacidade</Link><Link href="/demo?view=onze">Conhecer a demonstração</Link></footer></aside>
     </div>
     <nav className={styles.mobileDock} aria-label="Navegação principal"><Link href="/" aria-current="page"><CommunityIcon name="home"/>Home</Link><Link href="/ranking"><CommunityIcon name="search"/>Explorar</Link><Link href="/login?next=%2Fperfil"><CommunityIcon name="user"/>Perfil</Link></nav>
   </main>

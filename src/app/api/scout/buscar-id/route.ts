@@ -1,5 +1,5 @@
 import { profileIdCandidates } from '@/lib/profile-id'
-import { createAdminClient } from '@/lib/supabase'
+import { createPublicAdminClient } from '@/lib/supabase'
 import { checkRateLimit } from '@/lib/rate-limit'
 import { NextRequest, NextResponse } from 'next/server'
 
@@ -15,7 +15,7 @@ export async function GET(req: NextRequest) {
   if (!q) return NextResponse.json({ error: 'ID não informado.' }, { status: 400 })
 
   // Normaliza entrada — aceita: "12345", "MC-12345", "TR-12345", "MC12345", "TR12345"
-  const admin = createAdminClient()
+  const admin = createPublicAdminClient()
   const searchIds=profileIdCandidates(q)
 
   if (searchIds.length === 0) {

@@ -1,6 +1,6 @@
 // Server Component — grade de atletas em destaque
 import Link from 'next/link'
-import { createAdminClient } from '@/lib/supabase'
+import { createPublicAdminClient } from '@/lib/supabase'
 import { fetchOvrMap } from '@/lib/ovr'
 import { listAllUsers } from '@/lib/auth'
 import CardPhoto from './CardPhoto'
@@ -32,7 +32,7 @@ function posAbrev(pos: string) {
 
 async function fetchDestaques(): Promise<AtletaCard[]> {
   try {
-    const admin = createAdminClient()
+    const admin = createPublicAdminClient()
 
     const { data: avs } = await admin
       .from('avaliacoes')

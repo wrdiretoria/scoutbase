@@ -1,7 +1,6 @@
 'use client'
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 import CommunityIcon from '../feed/CommunityIcon'
 import { demoProfiles, demoSquad, demoPosts, demoOpportunities, demoCategories, demoPositions, demoRegions, demoPhoto, demoProfileById, demoRecommendations, type DemoProfile, type DemoPost } from '@/lib/demo-seed'
 import s from './demo.module.css'
@@ -26,7 +25,6 @@ function Portrait({person,large=false}:{person:DemoProfile;large?:boolean}){
 }
 type Props={profileId?:string;view?:string;query?:string;category?:string;position?:string;region?:string}
 export default function DemoExperience({profileId,view='',query='',category='',position='',region=''}:Props){
-  const router=useRouter()
   const raw=useSyncExternalStore(subscribe,snapshot,()=> '{}')
   const state=useMemo(()=>read(raw),[raw])
   const [scope,setScope]=useState('for-you')
@@ -67,7 +65,7 @@ export default function DemoExperience({profileId,view='',query='',category='',p
     {notice&&<div className={s.notice} role="status"><span>{notice}</span><button type="button" aria-label="Fechar aviso" onClick={()=>setNotice('')}>×</button></div>}
     <div className={s.layout}><aside className={s.left}><p>EXPLORE A DEMONSTRAÇÃO</p><Link href="/demo"><CommunityIcon name="home"/>Início</Link><Link href="/demo?view=atletas"><CommunityIcon name="user"/>Atletas · 60</Link><Link href="/demo?view=treinadores"><CommunityIcon name="trophy"/>Treinadores · 10</Link><Link href="/demo?view=scouts"><CommunityIcon name="scout"/>Scouts · 5</Link><Link href="/demo?view=projetos"><CommunityIcon name="club"/>Projetos · 5</Link><Link href="/demo?view=oportunidades"><CommunityIcon name="target"/>Oportunidades</Link><small>Ambiente sem conexão com o banco de usuários reais.</small></aside>
       <div className={s.center}>{person ? <>
-        <button className={s.back} type="button" onClick={()=>{if(window.history.length>1)router.back();else router.push('/demo')}}>← Voltar à vitrine</button>
+        <a className={s.back} href="/demo?view=onze">← Voltar à vitrine</a>
         <section className={s.profile}><div className={s.profileTop}><Portrait person={person} large/><div><span className={s.tag}>PERFIL FICTÍCIO · {labels[person.role]}</span><h1>{person.name}</h1><p>{person.role==='atleta'?person.position+' · '+person.category+' · '+person.age+' anos':person.position}</p><p>{person.city} · {person.state}</p><div className={s.profileActions}><button type="button" aria-pressed={state.follows.includes(person.id)} onClick={()=>toggle('follows',person.id)}>{state.follows.includes(person.id)?'Seguindo na demo ✓':'Simular seguir'}</button>{person.age>=18&&<button type="button" onClick={()=>setNotice('Demonstração: nenhuma mensagem real será enviada.')}>Mensagem · demo</button>}</div></div></div><h2>Sobre {person.role==='atleta'?'o atleta':'o perfil'}</h2><p>{person.bio}</p><div className={s.skills}>{person.strengths.map(skill=><span key={skill}>{skill}</span>)}</div>{person.age<18&&<p className={s.safety}>Perfil fictício de menor de idade. Sem telefone, endereço, contato particular ou mensagens abertas.</p>}<small>Identificador da demonstração: {person.id}</small></section>
         <section className={s.shelf}><div className={s.sectionHeading}><h2>Espaços de mídia</h2><span>5 fotos por perfil</span></div><div className={s.photoSlots}>{['Perfil','Treino','Jogo','Habilidade','Equipe'].map((label,index)=><div key={label}><CommunityIcon name="video"/><strong>{label}</strong><small>{demoPhoto(person,index)?'Imagem sintética associada':'Aguardando imagem sintética'}</small></div>)}</div></section>
         <h2 className={s.feedTitle}>Publicações demonstrativas</h2>{posts.slice(0,shown).map(postCard)}
@@ -90,3 +88,4 @@ export default function DemoExperience({profileId,view='',query='',category='',p
     <nav className={s.dock} aria-label="Navegação da demonstração"><Link href="/demo"><CommunityIcon name="home"/>Início</Link><Link href="/demo?view=atletas"><CommunityIcon name="search"/>Explorar</Link><Link href="/demo#postar" className={s.dockPost}><span><CommunityIcon name="plus"/></span>Postar</Link><Link href="/demo?view=oportunidades"><CommunityIcon name="trophy"/>Chances</Link><Link href="/demo/perfil/demo-atleta-01"><CommunityIcon name="user"/>Perfil demo</Link></nav>
   </main>
 }
+

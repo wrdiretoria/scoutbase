@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { createAdminClient } from '@/lib/supabase'
+import { createPublicAdminClient } from '@/lib/supabase'
 import { listAllUsers } from '@/lib/auth'
 
 export const revalidate = 120
@@ -22,7 +22,7 @@ function calcScore(m: Record<string, unknown>, avatarUrl: string | null): number
 }
 
 export default async function TreinadoresSection() {
-  const admin = createAdminClient()
+  const admin = createPublicAdminClient()
 
   type Treinador = {
     id: string

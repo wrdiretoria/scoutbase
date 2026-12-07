@@ -3,7 +3,7 @@
  */
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import { createAdminClient, createServerClient } from '@/lib/supabase'
+import { createPublicAdminClient, createServerClient } from '@/lib/supabase'
 import RecomendacoesSection from '../RecomendacoesSection'
 
 function isUuid(s: string) {
@@ -16,7 +16,7 @@ export default async function RecomendacoesPage({ params }: Props) {
   const { id } = await params
   if (!isUuid(id)) notFound()
 
-  const admin = createAdminClient()
+  const admin = createPublicAdminClient()
   const { data: { user } } = await admin.auth.admin.getUserById(id)
   const meta = user?.user_metadata as { nome?: string; tipo?: string } | undefined
   if (!user || meta?.tipo !== 'atleta') notFound()

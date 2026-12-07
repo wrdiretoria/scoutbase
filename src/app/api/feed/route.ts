@@ -6,7 +6,7 @@
  * Cria um post tipo 'update'. Body: { body }
  */
 import { NextRequest, NextResponse } from 'next/server'
-import { createServerClient, createAdminClient } from '@/lib/supabase'
+import { createServerClient, createPublicAdminClient, createAdminClient } from '@/lib/supabase'
 import { readFeedPage, readDailyHighlights, scopes, type FeedRow } from '@/lib/feed-pagination'
 
 const AUTHOR_TYPES_VALIDOS = ['atleta', 'treinador', 'scout', 'clube']
@@ -22,7 +22,7 @@ export async function GET(req: NextRequest) {
 
     const scope = req.nextUrl.searchParams.get('scope') ?? 'recent'
     if (!scopes.includes(scope)) return NextResponse.json({ error: 'Filtro inválido.' }, { status: 400 })
-    const admin = createAdminClient()
+    const admin = createPublicAdminClient()
     let rows: FeedRow[]
     let hasMore = false
     let nextCursor: string | null = null

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { createAdminClient } from '@/lib/supabase'
+import { createPublicAdminClient } from '@/lib/supabase'
 
 export const revalidate = 30
 
@@ -66,7 +66,7 @@ function norm(pos: string): string {
 
 export async function GET() {
   try {
-    const admin = createAdminClient()
+    const admin = createPublicAdminClient()
 
     // ── 1. Todas as avaliações (OVR + dados de treinador) ─────────────────────
     const { data: avs } = await admin

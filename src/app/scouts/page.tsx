@@ -7,6 +7,7 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { createAdminClient } from '@/lib/supabase'
 import { listAllUsers } from '@/lib/auth'
+import { isConfirmedTestAccount } from '@/lib/confirmed-test-accounts'
 
 function getInitials(nome: string) {
   return nome.split(' ').slice(0, 2).map(n => n[0] ?? '').join('').toUpperCase()
@@ -20,13 +21,12 @@ export default async function ScoutsPage() {
   if (error) notFound()
 
   const scouts = users
-    .filter(u => u.user_metadata?.tipo === 'scout' && u.user_metadata?.nome)
+    .filter(u => !isConfirmedTestAccount(u.id) && u.user_metadata?.tipo === 'scout' && u.user_metadata?.nome)
     .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
     .map(u => ({
       id:          u.id,
       nome:        u.user_metadata.nome as string,
       organizacao: (u.user_metadata.organizacao as string | null) ?? null,
-      email:       u.email ?? null,
       initials:    getInitials(u.user_metadata.nome as string),
     }))
 
@@ -108,20 +108,7 @@ export default async function ScoutsPage() {
                 )}
               </div>
 
-              {/* Contato */}
-              {scout.email && (
-                <a
-                  href={`mailto:${scout.email}`}
-                  style={{
-                    padding: '7px 14px', borderRadius: '10px',
-                    background: 'rgba(34,197,94,0.1)', border: '1px solid rgba(34,197,94,0.25)',
-                    color: '#b3f737', fontSize: '12px', fontWeight: 700,
-                    textDecoration: 'none', flexShrink: 0,
-                  }}
-                >
-                  Contato
-                </a>
-              )}
+
             </div>
           ))}
         </div>

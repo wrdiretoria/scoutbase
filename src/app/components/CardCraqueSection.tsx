@@ -1,6 +1,6 @@
 // Async Server Component — dados reais do Supabase
 import Link from 'next/link'
-import { createAdminClient } from '@/lib/supabase'
+import { createPublicAdminClient } from '@/lib/supabase'
 import { AtletaFoto } from './AtletaFoto'
 
 type AtletaData = {
@@ -17,7 +17,7 @@ type AtletaData = {
 
 async function fetchTopAtleta(): Promise<AtletaData | null> {
   try {
-    const admin = createAdminClient()
+    const admin = createPublicAdminClient()
 
     // Busca a avaliação com maior scout_score
     const { data: av } = await admin

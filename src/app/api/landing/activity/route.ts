@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { createAdminClient } from '@/lib/supabase'
+import { createPublicAdminClient } from '@/lib/supabase'
 
 export const revalidate = 30
 
@@ -9,7 +9,7 @@ type ActivityItem =
 
 export async function GET() {
   try {
-    const admin = createAdminClient()
+    const admin = createPublicAdminClient()
 
     // Últimos 12 cadastros (atletas + treinadores) — limita a 100 usuários mais recentes
     // em vez de carregar toda a base com listAllUsers
