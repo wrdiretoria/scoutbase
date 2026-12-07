@@ -57,6 +57,7 @@ export default function LoginPage() {
     setError(null)
     setLoading(true)
 
+    try {
     if (area === 'clube') {
       try {
         const { data, error } = await createClient().auth.signInWithPassword({ email: identifier.trim(), password })
@@ -136,6 +137,10 @@ export default function LoginPage() {
     }
     const tipo = (data.user.user_metadata as { tipo?: string })?.tipo ?? ''
     router.push(storyReturn() ?? accountHome(tipo))
+    } catch {
+      setError('Não foi possível entrar. Confira sua conexão e tente novamente.')
+      setLoading(false)
+    }
   }
 
   if (checking) return (

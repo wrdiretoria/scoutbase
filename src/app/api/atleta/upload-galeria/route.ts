@@ -8,7 +8,8 @@ export async function POST(req: NextRequest) {
 
   const formData = await req.formData()
   const file  = formData.get('file')  as File | null
-  const slot  = Number(formData.get('slot'))  // 0, 1, ou 2
+  const rawSlot = formData.get('slot')
+  const slot = typeof rawSlot === 'string' && /^[0-4]$/.test(rawSlot) ? Number(rawSlot) : -1
 
   if (!file)                        return NextResponse.json({ error: 'Nenhum arquivo enviado.' }, { status: 400 })
   if (![0, 1, 2, 3, 4].includes(slot))    return NextResponse.json({ error: 'Slot inválido.' },          { status: 400 })
@@ -49,11 +50,13 @@ export async function POST(req: NextRequest) {
   const urlComCache = `${publicUrl}?t=${Date.now()}`
 
   // Lê fotos atuais e atualiza o slot
-  const { data: profile } = await admin
+  const { data: profile, error: readError } = await admin
     .from('profiles')
     .select('fotos')
     .eq('id', user.id)
     .single()
+
+  if (readError || !profile) return NextResponse.json({ error: 'Não foi possível consultar suas fotos. Tente novamente.' }, { status: 503 })
 
   const fotosAtual: (string | null)[] = Array.isArray((profile as { fotos?: unknown })?.fotos)
     ? ((profile as { fotos: (string | null)[] }).fotos)
@@ -62,7 +65,8 @@ export async function POST(req: NextRequest) {
   const novas: (string | null)[] = [0,1,2,3,4].map(i => fotosAtual[i] ?? null)
   novas[slot] = urlComCache
 
-  await admin.from('profiles').update({ fotos: novas }).eq('id', user.id)
+  const { data: saved, error: saveError } = await admin.from('profiles').update({ fotos: novas }).eq('id', user.id).select('id').maybeSingle()
+  if (saveError || !saved) return NextResponse.json({ error: 'A imagem foi enviada, mas não foi possível adicioná-la ao perfil. Tente novamente.' }, { status: 503 })
 
   return NextResponse.json({ ok: true, url: urlComCache })
 }

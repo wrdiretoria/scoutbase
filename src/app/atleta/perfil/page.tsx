@@ -780,7 +780,7 @@ function AtletaPerfilContent() {
           premiacoes:        curriculo.premiacoes.trim(),
         },
       })
-      if (metaErr) console.warn('[perfil] updateUser:', metaErr.message)
+      if (metaErr) throw new Error('Os dados principais foram salvos, mas não foi possível salvar os dados adicionais do currículo. Tente novamente.')
 
       setSaved(true)
       setTimeout(() => setSaved(false), 3000)
@@ -832,6 +832,8 @@ function AtletaPerfilContent() {
       setMeta(m => m ? { ...m, nome: editNome.trim(), posicao: editPosicao, cidade: editCidade.trim(), bairro: editBairro.trim(), pais: editPais.trim() } : m)
       setSavedId(true)
       setTimeout(() => { setSavedId(false); setEditingId(false) }, 1500)
+    } else {
+      setErroId('Não foi possível salvar os dados do perfil. Tente novamente.')
     }
     setSavingId(false)
   }

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase'
 import TreinadorBottomNav from '@/components/TreinadorBottomNav'
+import LogoutButton from '@/components/LogoutButton'
 
 async function compressImage(file: File, maxPx = 900, quality = 0.82): Promise<Blob> {
   return new Promise((resolve) => {
@@ -324,6 +325,7 @@ export default function TreinadorPerfilPage() {
           }}>
             Editar ✏
           </Link>
+          <LogoutButton />
         </div>
 
         {/* ══════════════════════════════════════
