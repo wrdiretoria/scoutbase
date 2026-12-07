@@ -279,24 +279,17 @@ export default function CadastroForm({ isEscola }: { isEscola: boolean }) {
               </p>
             </div>
 
-            <div
-              onClick={() => setConsent(c => !c)}
+            <label
               style={{ display: 'flex', alignItems: 'flex-start', gap: '12px', cursor: 'pointer', userSelect: 'none' }}
             >
-              <div style={{
-                width: '20px', height: '20px', borderRadius: '6px', flexShrink: 0, marginTop: '1px',
-                background: consent ? '#b3f737' : 'rgba(255,255,255,0.06)',
-                border: `1.5px solid ${consent ? '#b3f737' : 'rgba(255,255,255,0.15)'}`,
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                transition: 'all 0.2s',
-              }}>
-                {consent && <span style={{ fontSize: '12px', color: 'black', fontWeight: 900 }}>✓</span>}
-              </div>
+              <input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)}
+                aria-label="Confirmo a declaração e aceito os Termos de Uso"
+                style={{ width:20, height:20, flexShrink:0, marginTop:1, accentColor:'#b3f737' }} />
               <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.45)', lineHeight: 1.5 }}>
                 Confirmo que sou maior de idade e concordo com os{' '}
                 <Link href="/termos" target="_blank" onClick={e => e.stopPropagation()} style={{ color: '#b3f737', textDecoration: 'none' }}>Termos de Uso</Link>{' '}da plataforma.
               </span>
-            </div>
+            </label>
 
             {error && (
               <p style={{ margin: 0, padding: '10px 14px', borderRadius: '10px', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.2)', fontSize: '13px', color: '#f87171' }}>
