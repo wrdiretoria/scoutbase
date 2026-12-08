@@ -314,7 +314,7 @@ export default async function TreinadorPerfilPublico({ params }: Props) {
                   borderRadius: '6px', padding: '2px 8px', marginBottom: '6px',
                   letterSpacing: '0.1em',
                 }}>
-                  🪪 ID {treinadorId.replace(/^[A-Z]+-/, '')}
+                  🪪 ID {String(Number(treinadorId.replace(/\D/g, ''))).padStart(2, '0')}
                 </span>
               )}
               <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>

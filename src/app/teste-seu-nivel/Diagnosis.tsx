@@ -25,7 +25,7 @@ const actions = {
   2: ['Escolha seu lance de destaque', 'Escolha um vídeo em que você aparece e que mostra uma característica da sua posição.', 'Ver meus vídeos', '/atleta/perfil#highlights'],
   3: ['Escolha um vídeo de jogo', 'Separe um lance em que dê para identificar você e entender o que aconteceu antes e depois da jogada.', 'Adicionar vídeo ao meu perfil', '/atleta/perfil#highlights'],
   4: ['Grave um vídeo de treino', 'Escolha uma habilidade da sua posição e grave uma execução completa.', 'Adicionar vídeo ao meu perfil', '/atleta/perfil#highlights'],
-  5: ['Defina uma rotina para retomar o foco', 'No próximo treino, teste uma sequência após errar: respirar, observar o jogo e escolher a próxima ação.', 'Ver Minha Jornada', '/#journey'],
+  5: ['Defina uma rotina para retomar o foco', 'No próximo treino, teste uma sequência após errar: respirar, observar o jogo e escolher a próxima ação.', 'Ver minha evolução', '/atleta/evolucao'],
   9: ['Escolha uma oportunidade concreta', 'Procure uma vaga da sua categoria e anote os requisitos e o material solicitado.', 'Explorar oportunidades', '/vagas'],
 } as const
 const choices = ['Ainda não', 'Em preparação', 'Sim']
@@ -109,7 +109,7 @@ export function CareerRadar() {
           <p style={{ margin: '0 0 6px' }}>{result.next[1]}</p>
           <Link className={styles.nextLink} href={result.next[3]}>{result.next[2]} →</Link>
         </div>
-      ) : <p style={{ margin: 0, color: '#c4d0c9' }}>Seu radar aparece aqui depois que você responder ao teste acima.</p>}
+      ) : <p style={{ margin: 0, color: '#c4d0c9' }}>Seu radar aparece aqui depois que você <Link href="/teste-seu-nivel">responder ao teste</Link>.</p>}
     </section>
   )
 }
@@ -133,7 +133,7 @@ export default function Diagnosis() {
 
   return (
     <main className={styles.page}>
-      <Link href="/#journey">← Minha Jornada</Link>
+      <Link href="/atleta/evolucao">← Minha evolução</Link>
       <h1>Teste seu nível</h1>
       {result ? (
         <section aria-live="polite">
@@ -159,9 +159,9 @@ export default function Diagnosis() {
             <Link className={styles.nextLink} href={result.next[3]}>{result.next[2]} →</Link>
           </div>
           <p>A nota mede sua preparação com base nas suas respostas. “Em preparação” vale metade dos pontos de “Sim”.</p>
-          <p>{stored ? 'Resultado disponível em Minha Jornada neste navegador.' : 'O navegador não conseguiu salvar o resultado.'}</p>
+          <p>{stored ? 'Resultado disponível em Minha evolução neste navegador.' : 'O navegador não conseguiu salvar o resultado.'}</p>
           <div className={styles.actions}>
-            {stored && <Link className={styles.nextLink} href="/#radar">Ver meu radar no feed →</Link>}
+            {stored && <Link className={styles.nextLink} href="/atleta/evolucao#radar">Ver meu radar →</Link>}
             <button type="button" onClick={() => { setAnswers(null); setRetake(true) }}>Refazer teste</button>
           </div>
         </section>

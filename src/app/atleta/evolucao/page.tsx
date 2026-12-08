@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { createServerClient } from '@/lib/supabase'
 import { athleteMissions } from '@/lib/athlete-missions'
 import AtletaBottomNav from '@/components/AtletaBottomNav'
+import { CareerRadar, DiagnosisSummary } from '@/app/teste-seu-nivel/Diagnosis'
 import styles from './evolution.module.css'
 
 export default async function AthleteEvolutionPage() {
@@ -52,6 +53,8 @@ export default async function AthleteEvolutionPage() {
         </div>
       </article>)}
     </section>)}
+    <CareerRadar />
+    <DiagnosisSummary />
     <div className={styles.extras}>
       <Link href="/teste-seu-nivel"><strong>Teste seu nível</strong><span>Entenda sua preparação e o que você pode melhorar.</span></Link>
       <Link href="/atleta/historico"><strong>Minha trajetória</strong><span>Veja os registros e as avaliações que você já recebeu.</span></Link>

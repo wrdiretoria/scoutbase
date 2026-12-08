@@ -19,17 +19,18 @@ type ConexaoRow = {
   responded_at: string | null
 }
 
-type PerfilResumo = { id: string; nome: string | null; avatarUrl: string | null }
+type PerfilResumo = { id: string; nome: string | null; avatarUrl: string | null; href: string | null }
 
 async function buscarPerfis(admin: ReturnType<typeof createAdminClient>, ids: string[]) {
   const mapa = new Map<string, PerfilResumo>()
   if (ids.length === 0) return mapa
-  const { data } = await admin.from('profiles').select('id, nome, avatar_url').in('id', ids)
+  const { data } = await admin.from('profiles').select('id, nome, avatar_url, athlete_id').in('id', ids)
   for (const p of data ?? []) {
     mapa.set(p.id as string, {
       id:        p.id as string,
       nome:      p.nome as string | null,
       avatarUrl: p.avatar_url as string | null,
+      href: p.athlete_id?.startsWith('TR-') ? `/treinador/${p.id}` : p.athlete_id?.startsWith('MC-') ? `/jogador/${p.id}` : null,
     })
   }
   return mapa
@@ -63,6 +64,7 @@ export async function GET() {
       aceitas:            rows.filter(c => c.status === 'accepted').map(comPerfil),
       pendentesRecebidas: rows.filter(c => c.status === 'pending' && c.addressee_id === user.id).map(comPerfil),
       pendentesEnviadas:  rows.filter(c => c.status === 'pending' && c.requester_id === user.id).map(comPerfil),
+      recusadas: rows.filter(c => c.status === 'declined').map(comPerfil),
     })
   } catch (err) {
     console.error('[conexoes] GET unexpected', err)

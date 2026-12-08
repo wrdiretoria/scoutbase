@@ -12,9 +12,9 @@ const me = uid(1), followed = uid(2), stranger = uid(3)
 const row = (n, author = stranger, type = 'atleta') => ({ id: uid(n + 100), author_id: author, author_type: type, created_at: new Date(Date.UTC(2026,10,29,12,0,n)).toISOString(), media_url: 'https://example.com/photo.jpg', body: 'publicação', type: 'update', opportunity_id: null })
 
 // In-memory query boundary: tests exercise real pagination code against adversarial fixtures.
-function database(posts, follows = [followed], failFollows = false) {
+function database(posts, follows = [followed], failFollows = false, deletedAuthors = []) {
   return { from(table) {
-    let records = table === 'follows' ? follows.map(followee_id => ({ follower_id: me, followee_id })) : [...posts]
+    let records = table === 'profiles' ? [...new Set(posts.map(row => row.author_id))].filter(id => !deletedAuthors.includes(id)).map(id => ({ id })) : table === 'follows' ? follows.map(followee_id => ({ follower_id: me, followee_id })) : [...posts]
     let ordering = []
     const q = {
       select: () => q,
@@ -31,6 +31,7 @@ function database(posts, follows = [followed], failFollows = false) {
       },
       range: (from,to) => finish(from,to+1),
       limit: n => finish(0,n),
+      then: (resolve,reject) => finish(0,records.length).then(resolve,reject),
     }
     function finish(from,to) {
       records.sort((a,b)=>{ for(const key of ordering) { if (a[key] !== b[key]) return a[key] > b[key] ? -1 : 1 } return 0 })
@@ -43,6 +44,16 @@ test('following searches beyond the first ten community posts', async()=>{
   const target = row(0,followed)
   const page = await readFeedPage(database([...Array.from({length:40},(_,i)=>row(i+1)), target]),me,'following',10,null)
   assert.equal(page.rows.length,1); assert.equal(page.rows[0].id,target.id); assert.equal(page.hasMore,false)
+})
+
+test('deleted authors are skipped across batches without hiding valid posts or breaking cursors',async()=>{
+  const posts=[...Array.from({length:35},(_,i)=>row(i+20,stranger)),...Array.from({length:7},(_,i)=>row(i,followed))]
+  const db=database(posts,[],false,[stranger]);let page=await readFeedPage(db,me,'recent',3,null)
+  const ids=page.rows.map(r=>r.id)
+  while(page.hasMore){page=await readFeedPage(db,me,'recent',3,page.nextCursor);ids.push(...page.rows.map(r=>r.id))}
+  assert.equal(ids.length,7);assert.equal(new Set(ids).size,7)
+  assert.ok(ids.every(id=>posts.find(row=>row.id===id).author_id===followed))
+  assert.equal((await readFeedPage(database(posts,[],false,[stranger,followed]),me,'recent',3,null)).hasMore,false)
 })
 test('cursor with tied timestamps never repeats or skips rows when new posts arrive', async()=>{
   const posts = Array.from({length:24},(_,i)=>({...row(i),created_at:'2026-11-29T12:00:00.123456+00:00'}))

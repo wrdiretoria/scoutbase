@@ -1,0 +1,9 @@
+const fs=require('node:fs'),vm=require('node:vm'),ts=require('typescript'),assert=require('node:assert/strict');const{test}=require('node:test');
+function load({user={id:'owner'},rows=[],count=0,error=null}={}){
+ const calls=[];const q={select:(...args)=>{calls.push(['select',...args]);return q},eq:(...args)=>{calls.push(['eq',...args]);return q},order:()=>q,limit:n=>{calls.push(['limit',n]);return Promise.resolve({data:rows,count,error})}};
+ const exports={};vm.runInNewContext(ts.transpileModule(fs.readFileSync('src/app/api/atleta/curtidas/route.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{exports,Map,require:name=>name==='next/server'?{NextResponse:{json:(body,options={})=>({body,status:options.status??200,headers:options.headers})}}:{createServerClient:async()=>({auth:{getUser:async()=>({data:{user}})},from:table=>{calls.push(['from',table]);return q}})}});
+ return{run:exports.GET,calls};
+}
+test('likes endpoint refuses guests before reading private activity',async()=>{const x=load({user:null});assert.equal((await x.run()).status,401);assert.equal(x.calls.length,0)});
+test('likes are scoped to the authenticated owner, bounded, exact total separate from recent list',async()=>{const x=load({rows:[{post_id:'one',created_at:'2026-12-07T12:00:00Z',feed_posts:{body:'Meu post'}},{post_id:'one',created_at:'2026-12-06T12:00:00Z',feed_posts:{body:'Meu post'}}],count:75});const r=await x.run();assert.equal(r.status,200);assert.equal(r.body.total,75);assert.equal(r.body.posts[0].count,2);assert.ok(x.calls.some(c=>c[0]==='eq'&&c[1]==='feed_posts.author_id'&&c[2]==='owner'));assert.ok(x.calls.some(c=>c[0]==='limit'&&c[1]===50));assert.match(r.headers['Cache-Control'],/private, no-store/)});
+test('likes read failure never masquerades as zero likes',async()=>{const r=await load({error:new Error('offline')}).run();assert.equal(r.status,503);assert.equal(r.body.total,undefined)});

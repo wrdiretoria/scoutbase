@@ -198,7 +198,7 @@ export default async function TreinadoresPage() {
                           background: 'rgba(34,197,94,0.1)', border: '1px solid rgba(34,197,94,0.2)',
                           borderRadius: '5px', padding: '1px 6px', letterSpacing: '0.08em',
                         }}>
-                          {t.treinadorId.replace(/^[A-Z]+-/, '')}
+                          {String(Number(t.treinadorId.replace(/\D/g, ''))).padStart(2, '0')}
                         </span>
                       )}
                     </div>

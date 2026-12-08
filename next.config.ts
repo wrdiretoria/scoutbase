@@ -15,6 +15,12 @@ const nextConfig: NextConfig = {
   experimental: {
     optimizePackageImports: ['lucide-react'],  // reduz bundle do lucide
   },
+  async redirects() {
+    return [
+      { source: '/atleta/carta', destination: '/atleta/perfil', permanent: false },
+      { source: '/atleta/promover', destination: '/atleta/perfil', permanent: false },
+    ]
+  },
   async rewrites() {
     return {
       beforeFiles: [{ source: '/', destination: '/feed' }],
