@@ -11,11 +11,10 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import type { CSSProperties } from 'react'
-import { createPublicAdminClient, createServerClient } from '@/lib/supabase'
+import { createAdminClient, createServerClient } from '@/lib/supabase'
 import { fetchOvrSingle } from '@/lib/ovr'
 import { atributosDaAvaliacao, notaDaAvaliacao } from '@/lib/escala'
 import { getNetworkStats, type NetworkStats } from '@/lib/network-stats'
-import { canViewProfileViewers } from '@/lib/entitlements'
 import {
   VARIANTES, BLOCO_PERFIL as Q_BPERF,
   type VarianteKey, type QuestionDef,
@@ -43,7 +42,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params
   if (!isUuid(id)) return { title: 'Atleta — Meu Craque' }
   try {
-  const admin = createPublicAdminClient()
+  const admin = createAdminClient()
   const { data: { user } } = await admin.auth.admin.getUserById(id)
   const meta = user?.user_metadata as { nome?: string; posicao?: string; cidade?: string; tipo?: string } | undefined
 
@@ -337,7 +336,7 @@ export default async function JogadorPublicoPage({ params }: Props) {
 
   if (!isUuid(id)) notFound()
 
-  const admin = createPublicAdminClient()
+  const admin = createAdminClient()
 
   let user: Awaited<ReturnType<typeof admin.auth.admin.getUserById>>['data']['user']
   try {
@@ -499,11 +498,8 @@ export default async function JogadorPublicoPage({ params }: Props) {
   // Gate do Atleta Pro: "quem visualizou meu perfil" — o dono só vê o número
   // se tiver o plano ativo; senão a estatística já vem calculada mas é
   // escondida na renderização (nunca chega pro HTML quando bloqueada).
-  const podeVerVisualizacoes = isOwner && networkStats.viewsLast30Days !== null
-    ? await canViewProfileViewers(admin, id).catch(() => false)
-    : true
-  const viewsLocked = isOwner && networkStats.viewsLast30Days !== null && !podeVerVisualizacoes
-  if (viewsLocked) networkStats.viewsLast30Days = null
+  // O proprietário pode consultar sua contagem; não expõe identidades de visitantes.
+  const viewsLocked = false
 
   // Nome do treinador que fez a avaliação
   let treinadorNome: string | null = null

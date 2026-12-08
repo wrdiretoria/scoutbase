@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { createAdminClient, createServerClient } from '@/lib/supabase'
 import { messagingAgeStatus } from '@/lib/athlete-messaging'
 import InboxList from './InboxList'
+import ConnectionRequests from './ConnectionRequests'
 
 export default async function MensagensPage() {
   const supabase = await createServerClient()
@@ -32,6 +33,7 @@ export default async function MensagensPage() {
           <div style={{ width: '64px' }} />
         </div>
 
+        <ConnectionRequests />
         <InboxList />
       </div>
     </main>

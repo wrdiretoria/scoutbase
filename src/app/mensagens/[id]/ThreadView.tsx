@@ -100,12 +100,13 @@ export default function ThreadView({ conversationId, meId, otherUser }: {
         adicionarMensagem(data.message)
       } else {
         const data = await res.json().catch(() => ({})) as { error?: string; code?: string }
-        if (data.code === 'upgrade_required') setBloqueioUpgrade(data.error ?? 'Assine o Pro para enviar essa mensagem.')
+        if (data.code === 'upgrade_required' || data.code === 'connection_required') setBloqueioUpgrade(data.error ?? 'Aceite uma conexão antes da primeira mensagem.')
         setErro(data.error??'Não foi possível enviar a mensagem.')
         setTexto(corpo) // devolve o texto se falhou
       }
     } catch {
       setTexto(corpo)
+      setErro('Não foi possível enviar. Verifique a conexão e tente novamente.')
     } finally {
       setSending(false)
     }
@@ -173,11 +174,11 @@ export default function ThreadView({ conversationId, meId, otherUser }: {
           <p style={{ margin: '0 0 8px', fontSize: '12px', color: 'rgba(255,255,255,0.7)', lineHeight: 1.5 }}>
             🔒 {bloqueioUpgrade}
           </p>
-          <Link href="/planos" style={{
+          <Link href="/mensagens" style={{
             display: 'inline-block', padding: '8px 16px', borderRadius: '10px',
             background: '#b3f737', color: 'black', fontWeight: 800, fontSize: '12px', textDecoration: 'none',
           }}>
-            Ver plano Pro →
+            Ver pedidos de conexão →
           </Link>
         </div>
       )}

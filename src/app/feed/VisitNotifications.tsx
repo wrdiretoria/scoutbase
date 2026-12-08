@@ -44,14 +44,19 @@ export default function VisitNotifications({ icon, ownerId }: { icon: ReactNode;
     function syncRead(event: StorageEvent) {
       if (event.key === storageKey) setSeen(Number(event.newValue) || 0)
     }
+    function syncLocalRead() {
+      try { setSeen(Number(localStorage.getItem(storageKey)) || 0) } catch { /* sem armazenamento */ }
+    }
 
     void refresh()
     window.addEventListener('focus', refresh)
     window.addEventListener('storage', syncRead)
+    window.addEventListener('meucraque:atividade-lida', syncLocalRead)
     return () => {
       request?.abort()
       window.removeEventListener('focus', refresh)
       window.removeEventListener('storage', syncRead)
+      window.removeEventListener('meucraque:atividade-lida', syncLocalRead)
     }
   }, [storageKey])
 

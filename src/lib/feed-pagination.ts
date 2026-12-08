@@ -24,6 +24,14 @@ export function decodeFeedCursor(raw: string | null, scope: string, user: string
 export function encodeFeedCursor(value: Cursor) { return Buffer.from(JSON.stringify(value)).toString('base64url') }
 const position = (row: FeedRow | undefined) => row ? { id: row.id, created_at: row.created_at } : undefined
 
+async function withExistingAuthors(admin: SupabaseClient, rows: FeedRow[]) {
+  if (!rows.length) return rows
+  const { data, error } = await admin.from('profiles').select('id').in('id', [...new Set(rows.map(row => row.author_id))])
+  if (error) throw error
+  const existing = new Set((data ?? []).map(profile => profile.id as string))
+  return rows.filter(row => existing.has(row.author_id))
+}
+
 async function followingIds(admin: SupabaseClient, user: string) {
   const ids: string[] = []
   for (let offset = 0; ; offset += 1000) {
@@ -38,6 +46,10 @@ export async function readFeedPage(admin: SupabaseClient, user: string, scope: s
   const cursor = decodeFeedCursor(rawCursor, scope, user)
   const follows = scope === 'following' || scope === 'for-you' ? await followingIds(admin, user) : []
   async function read(after?: Position, pool?: 'network' | 'discovery') {
+    const valid: FeedRow[] = []
+    let scanned = after
+    let first = true
+    while (valid.length < limit + 1) {
     let query = admin.from('feed_posts').select(fields).order('created_at', { ascending: false }).order('id', { ascending: false })
     if (scope === 'following' || pool === 'network') {
       if (follows.length === 0) return [] as FeedRow[]
@@ -45,10 +57,16 @@ export async function readFeedPage(admin: SupabaseClient, user: string, scope: s
     }
     if (pool === 'discovery') query = query.not('author_id', 'in', `(${[user, ...follows].join(',')})`)
     if (['atleta', 'treinador', 'clube', 'scout'].includes(scope)) query = query.eq('author_type', scope)
-    if (after) query = query.or(`created_at.lt.${after.created_at},and(created_at.eq.${after.created_at},id.lt.${after.id})`)
-    const { data, error } = !rawCursor && offset > 0 && scope === 'recent' ? await query.range(offset, offset + limit) : await query.limit(limit + 1)
+    if (scanned) query = query.or(`created_at.lt.${scanned.created_at},and(created_at.eq.${scanned.created_at},id.lt.${scanned.id})`)
+    const { data, error } = first && !rawCursor && offset > 0 && scope === 'recent' ? await query.range(offset, offset + limit) : await query.limit(limit + 1)
     if (error) throw error
-    return (data ?? []) as FeedRow[]
+    const batch = (data ?? []) as FeedRow[]
+    valid.push(...await withExistingAuthors(admin, batch))
+    if (batch.length < limit + 1) break
+    scanned = position(batch.at(-1))
+    first = false
+    }
+    return valid
   }
   if (scope !== 'for-you') {
     const data = await read(cursor.after)
@@ -86,7 +104,7 @@ export async function readDailyHighlights(admin: SupabaseClient) {
   const { data, error } = await admin.from('feed_posts').select(fields).gte('created_at', startOfBrazilDay()).lte('created_at', new Date().toISOString()).not('media_url', 'is', null).order('created_at', { ascending: false }).order('id', { ascending: false }).limit(90)
   if (error) throw error
   const authors = new Set<string>()
-  return ((data ?? []) as FeedRow[]).filter(row => {
+  return (await withExistingAuthors(admin, (data ?? []) as FeedRow[])).filter(row => {
     if (authors.has(row.author_id) || !row.media_url || !/^https?:\/\//i.test(row.media_url) || !/\.(avif|gif|jpe?g|png|webp)(\?.*)?$/i.test(row.media_url)) return false
     authors.add(row.author_id)
     return true

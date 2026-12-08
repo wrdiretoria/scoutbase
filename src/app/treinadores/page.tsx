@@ -1,4 +1,3 @@
-import { displayTrainerId } from '@/lib/profile-id'
 /**
  * /treinadores — Lista pública de treinadores cadastrados
  * Server Component — busca via admin client (bypass RLS)
@@ -6,7 +5,7 @@ import { displayTrainerId } from '@/lib/profile-id'
 
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import { createPublicAdminClient } from '@/lib/supabase'
+import { createAdminClient } from '@/lib/supabase'
 import { listAllUsers } from '@/lib/auth'
 
 export const dynamic = 'force-dynamic'
@@ -37,7 +36,7 @@ type TreinadorCard = {
 }
 
 export default async function TreinadoresPage() {
-  const admin = createPublicAdminClient()
+  const admin = createAdminClient()
 
   const users = await listAllUsers(admin)
 
@@ -199,7 +198,7 @@ export default async function TreinadoresPage() {
                           background: 'rgba(34,197,94,0.1)', border: '1px solid rgba(34,197,94,0.2)',
                           borderRadius: '5px', padding: '1px 6px', letterSpacing: '0.08em',
                         }}>
-                          {displayTrainerId(t.treinadorId)}
+                          {String(Number(t.treinadorId.replace(/\D/g, ''))).padStart(2, '0')}
                         </span>
                       )}
                     </div>

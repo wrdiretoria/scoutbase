@@ -3,19 +3,21 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 
-type Status = 'checking' | 'none' | 'pending_out' | 'pending_in' | 'accepted'
+type Status = 'checking' | 'none' | 'pending_out' | 'pending_in' | 'accepted' | 'declined'
 
-type ConexaoResumo = { requester_id: string; addressee_id: string }
+type ConexaoResumo = { id: string; requester_id: string; addressee_id: string }
 type ConexoesResposta = {
   aceitas: ConexaoResumo[]
   pendentesRecebidas: ConexaoResumo[]
   pendentesEnviadas: ConexaoResumo[]
+  recusadas?: ConexaoResumo[]
 }
 
 function encontrarStatus(data: ConexoesResposta, subjectId: string): Status {
   if (data.aceitas.some(c => c.requester_id === subjectId || c.addressee_id === subjectId)) return 'accepted'
   if (data.pendentesEnviadas.some(c => c.addressee_id === subjectId)) return 'pending_out'
   if (data.pendentesRecebidas.some(c => c.requester_id === subjectId)) return 'pending_in'
+  if (data.recusadas?.some(c => c.requester_id === subjectId || c.addressee_id === subjectId)) return 'declined'
   return 'none'
 }
 
@@ -25,6 +27,7 @@ const LABEL: Record<Status, string> = {
   pending_out:  'Solicitação enviada',
   pending_in:   'Solicitação pendente',
   accepted:     'Conectado ✓',
+  declined: 'Solicitação recusada',
 }
 
 export default function ConectarButton({ subjectId }: { subjectId: string }) {
@@ -33,6 +36,7 @@ export default function ConectarButton({ subjectId }: { subjectId: string }) {
   const [anon, setAnon]       = useState(false)
   const [sending, setSending] = useState(false)
   const [erro, setErro]       = useState<string | null>(null)
+  const [receivedId, setReceivedId] = useState<string | null>(null)
 
   useEffect(() => {
     let ativo = true
@@ -41,11 +45,31 @@ export default function ConectarButton({ subjectId }: { subjectId: string }) {
         if (!ativo) return
         if (res.status === 401) { setAnon(true); setStatus('none'); return }
         const data = await res.json() as ConexoesResposta
+        if (!res.ok) throw new Error('Não foi possível carregar as conexões.')
+        setReceivedId(data.pendentesRecebidas.find(c => c.requester_id === subjectId)?.id ?? null)
         setStatus(encontrarStatus(data, subjectId))
       })
       .catch(() => { if (ativo) setStatus('none') })
     return () => { ativo = false }
   }, [subjectId])
+
+  async function respond(acao: 'aceitar' | 'recusar') {
+    if (!receivedId || sending) return
+    setSending(true)
+    setErro(null)
+    try {
+      const res = await fetch(`/api/conexoes/${receivedId}`, {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ acao }),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error ?? 'Não foi possível responder à conexão.')
+      setStatus(acao === 'aceitar' ? 'accepted' : 'declined')
+      setReceivedId(null)
+      router.refresh()
+    } catch (error) {
+      setErro(error instanceof Error ? error.message : 'Falha de conexão. Tente novamente.')
+    } finally { setSending(false) }
+  }
 
   async function handleClick() {
     if (status !== 'none' || sending) return
@@ -80,6 +104,10 @@ export default function ConectarButton({ subjectId }: { subjectId: string }) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+      {status === 'pending_in' ? <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+        <button type="button" disabled={sending} className="mc-primary-action" style={{ minHeight: 44, flex: 1, borderRadius: 12 }} onClick={() => void respond('aceitar')}>{sending ? 'Salvando…' : 'Aceitar conexão'}</button>
+        <button type="button" disabled={sending} style={{ minHeight: 44, flex: 1, border: '1px solid #405247', borderRadius: 12, background: 'transparent', color: 'white' }} onClick={() => void respond('recusar')}>Recusar conexão</button>
+      </div> :
       <button
         onClick={handleClick}
         disabled={!habilitado}
@@ -98,6 +126,7 @@ export default function ConectarButton({ subjectId }: { subjectId: string }) {
       >
         {sending ? 'Enviando…' : LABEL[status]}
       </button>
+      }
       {erro && (
         <p style={{
           margin: 0, fontSize: '11px', color: '#f87171', padding: '6px 10px',

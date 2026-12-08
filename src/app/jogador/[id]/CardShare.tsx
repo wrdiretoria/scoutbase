@@ -11,29 +11,32 @@ export type { CanvasCardProps as CardShareProps }
 export default function CardShare(props: CanvasCardProps) {
   const [open,  setOpen]  = useState(false)
   const [ready, setReady] = useState(false)
+  const [downloadUrl, setDownloadUrl] = useState<string | null>(null)
+  const [error, setError] = useState('')
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
     if (!open) return
     setReady(false)
+    setDownloadUrl(null)
+    setError('')
     let cancelled = false
+    let objectUrl: string | null = null
     const canvas = canvasRef.current
     if (!canvas) return
-    generateCard(canvas, props).then(() => {
-      if (!cancelled) setReady(true)
-    })
-    return () => { cancelled = true }
+    generateCard(canvas, props).then(() => new Promise<Blob>((resolve,reject) => {
+      canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Falha ao gerar o PNG.')), 'image/png')
+    })).then(blob => {
+      if (cancelled) return
+      objectUrl = URL.createObjectURL(blob)
+      setDownloadUrl(objectUrl)
+      setReady(true)
+    }).catch(() => { if (!cancelled) setError('Não foi possível gerar o card. Feche e tente novamente.') })
+    function escape(event: KeyboardEvent) { if (event.key === 'Escape') setOpen(false) }
+    window.addEventListener('keydown', escape)
+    return () => { cancelled = true; if (objectUrl) URL.revokeObjectURL(objectUrl); window.removeEventListener('keydown', escape) }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
-
-  function handleDownload() {
-    const canvas = canvasRef.current
-    if (!canvas) return
-    const a = document.createElement('a')
-    a.download = `card-${props.nome.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '')}.png`
-    a.href = canvas.toDataURL('image/png')
-    a.click()
-  }
 
   return (
     <>
@@ -71,6 +74,7 @@ export default function CardShare(props: CanvasCardProps) {
       {/* ── Modal ── */}
       {open && (
         <div
+          role="dialog" aria-modal="true" aria-label="Meu card"
           onClick={() => setOpen(false)}
           style={{
             position: 'fixed', inset: 0, zIndex: 9000,
@@ -98,6 +102,7 @@ export default function CardShare(props: CanvasCardProps) {
                 </p>
               </div>
               <button
+                aria-label="Fechar card"
                 onClick={() => setOpen(false)}
                 style={{
                   width: 36, height: 36, borderRadius: '50%',
@@ -143,9 +148,12 @@ export default function CardShare(props: CanvasCardProps) {
             </div>
 
             {/* Download button */}
-            <button
-              onClick={handleDownload}
-              disabled={!ready}
+            {error && <p role="alert">{error}</p>}
+            <a
+              href={downloadUrl ?? undefined}
+              download={`card-${props.nome.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '')}.png`}
+              aria-disabled={!ready}
+              onClick={event => { if (!ready) event.preventDefault() }}
               style={{
                 width: '100%', padding: '14px 16px',
                 borderRadius: '14px',
@@ -165,7 +173,7 @@ export default function CardShare(props: CanvasCardProps) {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
               </svg>
               {ready ? 'Baixar PNG' : 'Gerando...'}
-            </button>
+            </a>
 
             <p style={{ margin: 0, fontSize: '11px', color: 'rgba(255,255,255,0.16)', textAlign: 'center', fontFamily: 'system-ui' }}>
               Salve o PNG e compartilhe no story, status ou WhatsApp

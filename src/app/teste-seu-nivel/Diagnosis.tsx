@@ -25,7 +25,7 @@ const actions = {
   2: ['Escolha seu lance de destaque', 'Escolha um vídeo em que você aparece e que mostra uma característica da sua posição.', 'Ver meus vídeos', '/atleta/perfil#highlights'],
   3: ['Escolha um vídeo de jogo', 'Separe um lance em que dê para identificar você e entender o que aconteceu antes e depois da jogada.', 'Adicionar vídeo ao meu perfil', '/atleta/perfil#highlights'],
   4: ['Grave um vídeo de treino', 'Escolha uma habilidade da sua posição e grave uma execução completa.', 'Adicionar vídeo ao meu perfil', '/atleta/perfil#highlights'],
-  5: ['Defina uma rotina para retomar o foco', 'No próximo treino, teste uma sequência após errar: respirar, observar o jogo e escolher a próxima ação.', 'Ver Minha Jornada', '/#journey'],
+  5: ['Defina uma rotina para retomar o foco', 'No próximo treino, teste uma sequência após errar: respirar, observar o jogo e escolher a próxima ação.', 'Ver minha evolução', '/atleta/evolucao'],
   9: ['Escolha uma oportunidade concreta', 'Procure uma vaga da sua categoria e anote os requisitos e o material solicitado.', 'Explorar oportunidades', '/vagas'],
 } as const
 const choices = ['Ainda não', 'Em preparação', 'Sim']
@@ -133,7 +133,7 @@ export default function Diagnosis() {
 
   return (
     <main className={styles.page}>
-      <Link href="/#journey">← Minha Jornada</Link>
+      <Link href="/atleta/evolucao">← Minha evolução</Link>
       <h1>Teste seu nível</h1>
       {result ? (
         <section aria-live="polite">
@@ -161,7 +161,7 @@ export default function Diagnosis() {
           <p>A nota mede sua preparação com base nas suas respostas. “Em preparação” vale metade dos pontos de “Sim”.</p>
           <p>{stored ? 'Resultado disponível em Minha Jornada neste navegador.' : 'O navegador não conseguiu salvar o resultado.'}</p>
           <div className={styles.actions}>
-            {stored && <Link className={styles.nextLink} href="/#radar">Ver meu radar no feed →</Link>}
+            {stored && <Link className={styles.nextLink} href="/atleta/evolucao">Ver minha evolução →</Link>}
             <button type="button" onClick={() => { setAnswers(null); setRetake(true) }}>Refazer teste</button>
           </div>
         </section>
