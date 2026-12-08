@@ -159,9 +159,9 @@ export default function Diagnosis() {
             <Link className={styles.nextLink} href={result.next[3]}>{result.next[2]} →</Link>
           </div>
           <p>A nota mede sua preparação com base nas suas respostas. “Em preparação” vale metade dos pontos de “Sim”.</p>
-          <p>{stored ? 'Resultado disponível em Minha Jornada neste navegador.' : 'O navegador não conseguiu salvar o resultado.'}</p>
+          <p>{stored ? 'Resultado disponível em Minha evolução neste navegador.' : 'O navegador não conseguiu salvar o resultado.'}</p>
           <div className={styles.actions}>
-            {stored && <Link className={styles.nextLink} href="/atleta/evolucao">Ver minha evolução →</Link>}
+            {stored && <Link className={styles.nextLink} href="/atleta/evolucao#radar">Ver meu radar →</Link>}
             <button type="button" onClick={() => { setAnswers(null); setRetake(true) }}>Refazer teste</button>
           </div>
         </section>

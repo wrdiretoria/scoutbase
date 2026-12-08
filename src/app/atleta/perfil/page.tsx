@@ -1796,26 +1796,6 @@ function AtletaPerfilContent() {
           </div>
         )}
 
-        {/* ── Promoção — destaque na busca (só aparece após primeira avaliação) ── */}
-        {avaliacao && <Link href="/atleta/promover" className="traj-btn" style={{ marginBottom:'12px', display:'flex', borderColor:'rgba(34,197,94,0.25)', background:'rgba(34,197,94,0.04)' }}>
-          <div style={{
-            width:'40px', height:'40px', borderRadius:'12px', flexShrink:0,
-            background:'rgba(34,197,94,0.12)', border:'1px solid rgba(34,197,94,0.3)',
-            display:'flex', alignItems:'center', justifyContent:'center', fontSize:'20px',
-          }}>
-            🚀
-          </div>
-          <div style={{ flex:1 }}>
-            <p style={{ margin:'0 0 2px', fontSize:'13px', fontWeight:700, color:'#b3f737' }}>
-              Aparecer em destaque
-            </p>
-            <p style={{ margin:0, fontSize:'11px', color:'rgba(255,255,255,0.35)' }}>
-              Topo da busca de scouts · R$ 9,90 · 30 dias
-            </p>
-          </div>
-          <span style={{ color:'rgba(34,197,94,0.4)', fontSize:'18px', flexShrink:0, alignSelf:'center' }}>›</span>
-        </Link>}
-
         {/* ── Ver Trajetória ── */}
         <Link href="/atleta/historico" className="traj-btn" style={{ marginBottom:'24px', display:'flex' }}>
           <div style={{
