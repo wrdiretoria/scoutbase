@@ -165,7 +165,932 @@ function getPlatformInfo(p: Plataforma): { label: string; bg: string } {
     youtube:   { label: 'YouTube',   bg: '#FF0000' },
     tiktok:    { label: 'TikTok',    bg: '#010101' },
     instagram: { label: 'Instagram', bg: '#E1306C' },
-    vim:'1px solid rgba(255,255,255,0.15)', borderRadius:'10px', padding:'10px 14px', color: editPosicao ? 'white' : 'rgba(255,255,255,0.35)', fontSize:'14px', outline:'none' }}
+    vimeo:     { label: 'Vimeo',     bg: '#1AB7EA' },
+  }[p]
+}
+
+function getThumbnail(hl: Highlight): string {
+  if (hl.thumbnail_url) return hl.thumbnail_url
+  if (hl.plataforma === 'youtube') return `https://img.youtube.com/vi/${hl.video_id}/hqdefault.jpg`
+  return ''
+}
+
+// ── Avaliação Detalhada (novo formato 20 atributos) ──────────────────────────
+
+function AvaliacaoDetalhada({ respostas, varianteSalva }: { respostas: Record<string, number> & { variante?: string }; varianteSalva?: string | null }) {
+  const variante = (varianteSalva ?? respostas.variante ?? 'iniciacao') as VarianteKey
+  const definition = Object.hasOwn(VARIANTES, variante) ? VARIANTES[variante] : VARIANTES.iniciacao
+  const { blocoA, blocoC, label: etiqueta } = definition
+  const blocoB = definition.blocoB ?? Q_BPERF
+
+  // converte nota 1-5 para barra 0-100
+  const toBar = (v: number) => v > 0 ? Math.round(((v - 1) / 4) * 100) : 0
+
+  const allQs  = [...blocoA, ...blocoB, ...blocoC]
+  const fortes = allQs.filter(q => (respostas[q.key] ?? 0) >= 4).sort((a, b) => (respostas[b.key] ?? 0) - (respostas[a.key] ?? 0)).slice(0, 3)
+  const melhor = allQs.filter(q => { const v = respostas[q.key] ?? 0; return v > 0 && v <= 2 }).sort((a, b) => (respostas[a.key] ?? 0) - (respostas[b.key] ?? 0)).slice(0, 3)
+
+  const tagColors: Record<number, string> = { 1:'#ef4444', 2:'#f59e0b', 3:'#eab308', 4:'#b3f737', 5:'#b3f737' }
+
+  return (
+    <div style={{ display:'flex', flexDirection:'column', gap:'16px' }}>
+      <p style={{ margin:0, fontSize:'10px', color:'rgba(255,255,255,0.3)', fontStyle:'italic' }}>
+        {etiqueta}
+      </p>
+
+      {/* Atributos técnicos */}
+      <div>
+        <p style={{ margin:'0 0 10px', fontSize:'10px', fontWeight:700, letterSpacing:'0.10em', color:'rgba(255,255,255,0.28)', textTransform:'uppercase' }}>
+          ⚽ Técnica e tática
+        </p>
+        <div style={{ display:'flex', flexDirection:'column', gap:'10px' }}>
+          {blocoA.map((q: QuestionDef) => (
+            <AtributoBar key={q.key} icon={q.icon} label={q.label} value={toBar(respostas[q.key] ?? 0)} />
+          ))}
+        </div>
+      </div>
+
+      {/* Perfil do jogador */}
+      <div>
+        <p style={{ margin:'0 0 10px', fontSize:'10px', fontWeight:700, letterSpacing:'0.10em', color:'rgba(255,255,255,0.28)', textTransform:'uppercase' }}>
+          🎭 Perfil
+        </p>
+        <div style={{ display:'flex', flexWrap:'wrap', gap:'8px' }}>
+          {blocoB.map((q: QuestionDef) => {
+            const v   = respostas[q.key] ?? 0
+            const cor = tagColors[v] ?? 'rgba(255,255,255,0.2)'
+            return (
+              <div key={q.key} style={{
+                display:'flex', alignItems:'center', gap:'5px',
+                padding:'5px 12px', borderRadius:'100px', fontSize:'12px', fontWeight:700,
+                background: v >= 4 ? `${cor}18` : 'rgba(255,255,255,0.04)',
+                border: `1px solid ${v >= 4 ? `${cor}40` : 'rgba(255,255,255,0.08)'}`,
+                color: v >= 4 ? cor : 'rgba(255,255,255,0.4)',
+              }}>
+                <span>{q.icon}</span>
+                <span>{q.label}</span>
+                <span style={{ fontSize:'10px', opacity:0.65 }}>{v}/5</span>
+              </div>
+            )
+          })}
+        </div>
+      </div>
+
+      {/* Contextual */}
+      <div>
+        <p style={{ margin:'0 0 10px', fontSize:'10px', fontWeight:700, letterSpacing:'0.10em', color:'rgba(255,255,255,0.28)', textTransform:'uppercase' }}>
+          💪 Físico / Contextual
+        </p>
+        <div style={{ display:'flex', flexDirection:'column', gap:'10px' }}>
+          {blocoC.map((q: QuestionDef) => (
+            <AtributoBar key={q.key} icon={q.icon} label={q.label} value={toBar(respostas[q.key] ?? 0)} />
+          ))}
+        </div>
+      </div>
+
+      {/* Pontos fortes */}
+      {fortes.length > 0 && (
+        <div style={{ padding:'14px', borderRadius:'12px', background:'rgba(0,255,136,0.04)', border:'1px solid rgba(0,255,136,0.12)' }}>
+          <p style={{ margin:'0 0 8px', fontSize:'10px', fontWeight:700, letterSpacing:'0.10em', color:'rgba(0,255,136,0.6)', textTransform:'uppercase' }}>
+            ✦ Pontos fortes
+          </p>
+          <div style={{ display:'flex', flexWrap:'wrap', gap:'7px' }}>
+            {fortes.map((q: QuestionDef) => (
+              <span key={q.key} style={{ padding:'3px 10px', borderRadius:'100px', fontSize:'11px', fontWeight:700, background:'rgba(0,255,136,0.1)', border:'1px solid rgba(0,255,136,0.2)', color: 'var(--mc-accent)' }}>
+                {q.icon} {q.label}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* A melhorar */}
+      {melhor.length > 0 && (
+        <div style={{ padding:'14px', borderRadius:'12px', background:'rgba(239,68,68,0.03)', border:'1px solid rgba(239,68,68,0.10)' }}>
+          <p style={{ margin:'0 0 8px', fontSize:'10px', fontWeight:700, letterSpacing:'0.10em', color:'rgba(239,68,68,0.6)', textTransform:'uppercase' }}>
+            ▲ A melhorar
+          </p>
+          <div style={{ display:'flex', flexWrap:'wrap', gap:'7px' }}>
+            {melhor.map((q: QuestionDef) => (
+              <span key={q.key} style={{ padding:'3px 10px', borderRadius:'100px', fontSize:'11px', fontWeight:700, background:'rgba(239,68,68,0.08)', border:'1px solid rgba(239,68,68,0.15)', color:'#f87171' }}>
+                {q.icon} {q.label}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+// ── Indicação Section ─────────────────────────────────────────────────────────
+
+function IndicacaoSection({ athleteId }: { athleteId: string }) {
+  const [count,  setCount]  = useState<number | null>(null)
+  const [copied, setCopied] = useState(false)
+
+  const link = `${window.location.origin}/atleta/cadastro?ref=${athleteId}`
+
+  useEffect(() => {
+    fetch('/api/indicacao/stats')
+      .then(r => r.json())
+      .then((d: { count?: number; faltam?: number }) => {
+        setCount(d.count ?? 0)
+      })
+      .catch(() => setCount(0))
+  }, [])
+
+  function handleCopy() {
+    navigator.clipboard.writeText(link).then(() => {
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2200)
+    })
+  }
+
+  function handleShare() {
+    if (navigator.share) {
+      navigator.share({
+        title: 'Meu Craque — Sua vitrine esportiva',
+        text: '🔥 Cria seu perfil no Meu Craque e entra no ranking! Use meu código de indicação:',
+        url: link,
+      })
+    } else {
+      handleCopy()
+    }
+  }
+
+
+  return (
+    <div style={{
+      padding: '18px', borderRadius: '16px', marginBottom: '16px',
+      background: 'linear-gradient(135deg,rgba(96,165,250,0.06),rgba(167,139,250,0.06))',
+      border: '1px solid rgba(96,165,250,0.15)',
+    }}>
+      {/* Header */}
+      <div style={{ display:'flex', alignItems:'center', gap:'10px', marginBottom:'12px' }}>
+        <span style={{ fontSize:'20px' }}>🤝</span>
+        <div style={{ flex:1 }}>
+          <p style={{ margin:0, fontSize:'13px', fontWeight:800, color:'white' }}>Indicar amigos</p>
+          <p style={{ margin:0, fontSize:'11px', color:'rgba(255,255,255,0.4)' }}>
+            {count === null ? '…' : count === 0
+              ? 'Convide seus amigos para o MeuCraque'
+              : `${count} atleta${count !== 1 ? 's' : ''} indicado${count !== 1 ? 's' : ''}`}
+          </p>
+        </div>
+        {count !== null && count > 0 && (
+          <div style={{
+            padding:'4px 10px', borderRadius:'20px', fontSize:'11px', fontWeight:800,
+            background:'rgba(96,165,250,0.15)', color:'#60a5fa',
+            border:'1px solid rgba(96,165,250,0.25)',
+          }}>
+            🏅 {count}
+          </div>
+        )}
+      </div>
+
+      {/* Link */}
+      <div style={{ display:'flex', gap:'6px', marginBottom:'8px' }}>
+        <div style={{
+          flex:1, padding:'9px 12px', borderRadius:'10px', fontSize:'11px', fontFamily:'monospace',
+          background:'rgba(255,255,255,0.04)', border:'1px solid rgba(255,255,255,0.08)',
+          color:'rgba(255,255,255,0.45)', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis',
+        }}>
+          {link}
+        </div>
+        <button
+          onClick={handleCopy}
+          style={{
+            padding:'9px 14px', borderRadius:'10px', cursor:'pointer', flexShrink:0,
+            background: copied ? '#1e40af' : 'rgba(96,165,250,0.15)',
+            color: copied ? 'white' : '#60a5fa',
+            fontWeight:700, fontSize:'12px', fontFamily: 'inherit',
+            border:'1px solid rgba(96,165,250,0.25)',
+            transition:'all 0.2s',
+          }}
+        >
+          {copied ? '✓ Copiado' : 'Copiar'}
+        </button>
+      </div>
+
+      <button
+        onClick={handleShare}
+        style={{
+          width:'100%', padding:'10px', borderRadius:'10px', cursor:'pointer',
+          background:'linear-gradient(135deg,rgba(96,165,250,0.15),rgba(167,139,250,0.15))',
+          color:'rgba(255,255,255,0.7)', fontWeight:700, fontSize:'13px',
+          fontFamily: 'inherit',
+          border:'1px solid rgba(96,165,250,0.2)',
+          display:'flex', alignItems:'center', justifyContent:'center', gap:'8px',
+        }}
+      >
+        <span>📲</span> Compartilhar convite
+      </button>
+    </div>
+  )
+}
+
+// ── Page ──────────────────────────────────────────────────────────────────────
+
+function AtletaPerfilContent() {
+  const router       = useRouter()
+  const searchParams = useSearchParams()
+  const [showQuestBanner, setShowQuestBanner] = useState(false)
+
+  useEffect(() => {
+    if (searchParams.get('questionario') === 'ok') {
+      setShowQuestBanner(true)
+      setTimeout(() => setShowQuestBanner(false), 5000)
+      // Limpa o param da URL sem recarregar
+      window.history.replaceState({}, '', '/atleta/perfil')
+    }
+  }, [searchParams])
+
+  const [meta,       setMeta]       = useState<AtletaMeta | null>(null)
+  const [dataNasc,   setDataNasc]   = useState<string | null>(null)
+  const [uid,        setUid]        = useState<string | null>(null)
+  const [athleteId,  setAthleteId]  = useState<string | null>(null)
+  const [avatarUrl,      setAvatarUrl]      = useState<string>('')
+  const [uploadingFoto,  setUploadingFoto]  = useState(false)
+  const fotoInputRef = useRef<HTMLInputElement>(null)
+
+  // ── Galeria (até 5 fotos para o feed ao vivo da landing) ──
+  const [galeriaFotos,    setGaleriaFotos]    = useState<(string|null)[]>([null, null, null, null, null])
+  const [uploadingSlot,   setUploadingSlot]   = useState<number|null>(null)
+  const galeriaRefs = [
+    useRef<HTMLInputElement>(null),
+    useRef<HTMLInputElement>(null),
+    useRef<HTMLInputElement>(null),
+    useRef<HTMLInputElement>(null),
+    useRef<HTMLInputElement>(null),
+  ]
+  const [loading,    setLoading]    = useState(true)
+
+  useEffect(() => {
+    if (loading) return
+    const scrollToSection = () => {
+      const section = window.location.hash.slice(1)
+      if (['foto', 'identidade', 'highlights', 'compartilhar', 'curriculo', 'fotos-acao'].includes(section)
+        || /^highlight-task-[0-7]$/.test(section)) {
+        document.getElementById(section)?.scrollIntoView({ block: 'start' })
+      }
+    }
+    scrollToSection()
+    window.addEventListener('hashchange', scrollToSection)
+    return () => window.removeEventListener('hashchange', scrollToSection)
+  }, [loading])
+
+  const [curriculo,  setCurriculo]  = useState<Curriculo>({
+    bio: '', altura: '', peso: '', peDominante: '', clubeAtual: '',
+    telefone: '', publicarTelefone: false, instagramContato: '', clubesAnteriores: '', campeonatos: '', titulos: '', premiacoes: '',
+  })
+  const [questionarioConcluido, setQuestionarioConcluido] = useState(false)
+
+  const [avaliacao,          setAvaliacao]          = useState<Avaliacao | null>(null)
+  const [ovrOficial,         setOvrOficial]         = useState<number | null>(null)
+  const [treinadorNome,      setTreinadorNome]      = useState<string>('')
+  const [visitCount,         setVisitCount]         = useState<number>(0)
+  const [curtidas, setCurtidas] = useState<number | null>(null)
+  const [visitasStats, setVisitasStats] = useState({ semana: 0, mes: 0, total: 0, mediaSemana: 0 })
+
+  const [saving,  setSaving]  = useState(false)
+  const [saved,   setSaved]   = useState(false)
+  const [saveErr, setSaveErr] = useState<string | null>(null)
+  const [sharingCard, setSharingCard] = useState(false)
+  const [cardModal,   setCardModal]   = useState<string>('')   // data URL → abre modal
+  const [cardFile,    setCardFile]    = useState<File | null>(null)   // PNG do story (share/download)
+
+  // ── Edição de identidade (nome / posição / cidade) ──
+  const [editingId,    setEditingId]    = useState(false)
+  const [editNome,     setEditNome]     = useState('')
+  const [editPosicao,  setEditPosicao]  = useState('')
+  const [editCidade,   setEditCidade]   = useState('')
+  const [editPais,     setEditPais]     = useState('')
+  const [editBairro,   setEditBairro]   = useState('')
+  const [editDataNasc, setEditDataNasc] = useState('')   // só usado enquanto a data estiver vazia
+  const [erroId,       setErroId]       = useState<string | null>(null)
+  const [savingId,     setSavingId]     = useState(false)
+  const [savedId,      setSavedId]      = useState(false)
+
+  // ── Highlights state ──
+  const [savingSkill, setSavingSkill] = useState<string | null>(null)
+  const [skillStatus, setSkillStatus] = useState<{ skill: string; message: string; failed: boolean } | null>(null)
+  const [highlights,    setHighlights]    = useState<Highlight[]>([])
+  const [playingHlId,   setPlayingHlId]   = useState<string | null>(null)
+  const [deletingHlId,  setDeletingHlId]  = useState<string | null>(null)
+
+  useEffect(() => {
+    async function load() {
+      // Timeout de segurança: se demorar mais de 8s, sai do skeleton
+      const safetyTimeout = setTimeout(() => setLoading(false), 8000)
+      try {
+      const supabase = createClient()
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) { router.push('/login'); return }
+      setUid(user.id)
+
+      const m = user.user_metadata as Partial<AtletaMeta>
+      if (m?.tipo !== 'atleta') { router.push('/dashboard'); return }
+
+      setMeta({
+        nome:    m.nome    ?? 'Atleta',
+        posicao: m.posicao ?? '',
+        cidade:  m.cidade  ?? '',
+        bairro:  (m as Record<string, string>).bairro ?? '',
+        pais:    (m as Record<string, string>).pais ?? '',
+        tipo:    'atleta',
+      })
+
+      // ── Todas as queries em paralelo (profiles, avaliação, highlights, visitas) ──
+      const um = user.user_metadata as Record<string, unknown>
+      setVisitCount(        (um?.visit_count       as number | null) ?? 0)
+
+      const [
+        { data: profile },
+        avRes,
+        hlRes,
+        visitasRes,
+        reacoes,
+      ] = await Promise.all([
+        supabase
+          .from('profiles')
+          .select('data_nascimento, bio, altura, peso, pe_dominante, clube_atual, athlete_id, avatar_url, fotos')
+          .eq('id', user.id)
+          .single(),
+        supabase
+          .from('avaliacoes')
+          .select('*')
+          .eq('aluno_id', user.id)
+          .order('created_at', { ascending: false })
+          .limit(1)
+          .maybeSingle(),
+        fetch('/api/atleta/highlights').catch(() => null),
+        fetch('/api/atleta/visitas').catch(() => null),
+        supabase.from('feed_reactions').select('feed_posts!inner(author_id)', { count: 'exact', head: true }).eq('feed_posts.author_id', user.id),
+      ])
+
+
+      setCurtidas(reacoes.count)
+
+      // ── Processa perfil ──
+      if (profile?.data_nascimento) setDataNasc(profile.data_nascimento as string)
+      if (profile?.athlete_id)      setAthleteId(profile.athlete_id as string)
+      if (profile?.avatar_url)      setAvatarUrl(profile.avatar_url as string)
+      if (Array.isArray((profile as { fotos?: unknown })?.fotos)) {
+        const f = (profile as { fotos: (string|null)[] }).fotos
+        setGaleriaFotos([f[0] ?? null, f[1] ?? null, f[2] ?? null, f[3] ?? null, f[4] ?? null])
+      }
+      setCurriculo({
+        bio:              (profile?.bio          as string) ?? '',
+        altura:           profile?.altura        != null ? String(profile.altura) : '',
+        peso:             profile?.peso          != null ? String(profile.peso)   : '',
+        peDominante:      (profile?.pe_dominante as string) ?? '',
+        clubeAtual:       (profile?.clube_atual  as string) ?? '',
+        telefone:         (um.telefone          as string) ?? '',
+        publicarTelefone: um.publicar_telefone === true,
+        instagramContato: (um.instagram_contato as string) ?? '',
+        clubesAnteriores: (um.clubes_anteriores as string) ?? '',
+        campeonatos:      (um.campeonatos       as string) ?? '',
+        titulos:          (um.titulos           as string) ?? '',
+        premiacoes:       (um.premiacoes        as string) ?? '',
+      })
+      setQuestionarioConcluido(!!(um.questionario_completo))
+
+      // ── Processa avaliação (+ nome do treinador em paralelo separado) ──
+      const av = (avRes as { data: unknown }).data
+      if (av) {
+        setAvaliacao(av as Avaliacao)
+        // OVR oficial (só avaliações — mesma regra do perfil público e dos cards)
+        try {
+          const { data: avsNota } = await supabase
+            .from('avaliacoes')
+            .select(COLUNAS_NOTA)
+            .eq('aluno_id', user.id)
+            .not('scout_score', 'is', null)
+          setOvrOficial(ovrDasAvaliacoes((avsNota ?? []) as AvaliacaoNota[]))
+        } catch { /* ignorar */ }
+        try {
+          const { data: treinador } = await supabase
+            .from('profiles')
+            .select('nome')
+            .eq('id', (av as Avaliacao).professor_id)
+            .single()
+          setTreinadorNome(treinador?.nome as string ?? '')
+        } catch { /* ignorar */ }
+      }
+
+      // ── Processa highlights ──
+      if (hlRes instanceof Response && hlRes.ok) {
+        try {
+          const json = await hlRes.json() as { highlights: Highlight[] }
+          setHighlights(json.highlights ?? [])
+        } catch { /* ignorar */ }
+      }
+
+      // ── Processa estatísticas de visitas ──
+      if (visitasRes instanceof Response && visitasRes.ok) {
+        try {
+          const json = await visitasRes.json() as { semana: number; mes: number; total: number; mediaSemana: number }
+          setVisitasStats(json)
+        } catch { /* ignorar */ }
+      }
+
+      setLoading(false)
+      } catch { setLoading(false) } finally { clearTimeout(safetyTimeout) }
+    }
+    load()
+  }, [router])
+
+  // ── OVR ───────────────────────────────────────────────────────
+  const temFoto         = !!avatarUrl
+  const temQuestionario = questionarioConcluido
+  const temClubes       = curriculo.clubesAnteriores.trim().length > 0
+  const temCampeonatos  = curriculo.campeonatos.trim().length > 0
+  const temTitulos      = curriculo.titulos.trim().length > 0
+  const temPremiacoes   = curriculo.premiacoes.trim().length > 0
+  const temTelefone     = curriculo.telefone.trim().length > 0
+
+  // OVR existe apenas se houver avaliação oficial (perfil preenchido NÃO entra)
+  const ovrTotal: number | null = avaliacao ? ovrOficial : null
+  // Nota da última avaliação pela regra atual (pesos por bloco)
+  const notaUltima = notaDaAvaliacao(avaliacao) ?? 0
+  // Atributos do formato legado na escala única 0-99
+  const atrsLegado = atributosDaAvaliacao(avaliacao)
+  // Barra separada "Perfil X% completo" — usa o estado atual do formulário
+  const perfil = perfilCompleto(avatarUrl, {
+    questionario_completo: questionarioConcluido,
+    clubes_anteriores:     curriculo.clubesAnteriores,
+    campeonatos:           curriculo.campeonatos,
+    titulos:               curriculo.titulos,
+    premiacoes:            curriculo.premiacoes,
+    telefone:              curriculo.telefone,
+  })
+
+  // ── Próximo Passo — sugestões baseadas no estado do perfil ────
+  const passos: { icon: string; titulo: string; sub: string; href: string }[] = []
+  const temBio    = curriculo.bio.trim().length > 0
+  const temFisico = !!(curriculo.altura && curriculo.peso && curriculo.peDominante)
+  const temClube  = curriculo.clubeAtual.trim().length > 0
+
+  if (highlights.length === 0) passos.push({ icon: '🎬', titulo: 'Adicione um highlight',         sub: 'Cole o link de um vídeo seu no YouTube, TikTok ou Instagram', href: '#highlights' })
+  if (!temFoto)                passos.push({ icon: '📸', titulo: 'Adicione uma foto ao perfil',   sub: 'Perfis com foto têm muito mais visibilidade', href: '#foto' })
+  if (!temQuestionario)        passos.push({ icon: '⚡', titulo: 'Responda o questionário',        sub: 'Mostre seu estilo de jogo para os scouts', href: '/atleta/questionario' })
+  if (!temBio)                 passos.push({ icon: '📝', titulo: 'Escreva sua apresentação',       sub: 'Conte quem você é como atleta', href: '#curriculo' })
+  if (!temFisico)              passos.push({ icon: '💪', titulo: 'Complete seus dados físicos',    sub: 'Altura, peso e pé dominante', href: '#curriculo' })
+  if (!temClube)               passos.push({ icon: '⚽', titulo: 'Onde você treina agora?',         sub: 'Clube, escolinha, projeto ou nenhum lugar', href: '#curriculo' })
+  if (!temClubes)              passos.push({ icon: '🏟', titulo: 'Adicione clubes anteriores',     sub: 'Scouts querem ver sua trajetória', href: '#curriculo' })
+  if (!temCampeonatos)         passos.push({ icon: '🏆', titulo: 'Liste seus campeonatos',          sub: 'Mostre sua experiência competitiva', href: '#curriculo' })
+  if (!temTitulos)             passos.push({ icon: '🥇', titulo: 'Adicione seus títulos',           sub: 'Conquistas que contam sua história', href: '#curriculo' })
+  if (!temPremiacoes)          passos.push({ icon: '🏅', titulo: 'Premiações individuais',          sub: 'Artilheiro, melhor goleiro e outros...', href: '#curriculo' })
+  const passosPrioritarios = passos.slice(0, 2)
+
+  // ── Upload de foto ───────────────────────────────────────────
+  async function handleFotoChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setUploadingFoto(true)
+    try {
+      // Comprime para JPEG antes de enviar
+      const compressed = await compressImage(file)
+      const fd = new FormData()
+      fd.append('file', new File([compressed], 'photo.jpg', { type: 'image/jpeg' }))
+      const res = await fetch('/api/atleta/upload-foto', { method: 'POST', body: fd })
+
+      // Proteção: servidor pode retornar HTML em caso de erro interno (parse seguro)
+      let json: { ok?: boolean; url?: string; error?: string }
+      try {
+        json = await res.json()
+      } catch {
+        alert('Erro de servidor ao enviar foto. Tente novamente.')
+        return
+      }
+
+      if (!res.ok || !json.url) {
+        alert(json.error ?? 'Erro ao enviar foto. Tente novamente.')
+        return
+      }
+
+      // Cache-busting: o path no Storage é sempre {uuid}.jpg — sem timestamp
+      // o browser mostra a versão antiga cacheada e o state não atualiza
+      setAvatarUrl(json.url)
+    } finally {
+      setUploadingFoto(false)
+      if (fotoInputRef.current) fotoInputRef.current.value = ''
+    }
+  }
+
+  // ── Upload galeria (billboard da landing) ───────────────────
+  async function handleGaleriaChange(slot: number, e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setUploadingSlot(slot)
+    try {
+      const fd = new FormData()
+      fd.append('file', file)
+      fd.append('slot', String(slot))
+      const res  = await fetch('/api/atleta/upload-galeria', { method: 'POST', body: fd })
+      const json = await res.json() as { ok?: boolean; url?: string; error?: string }
+      if (!res.ok || !json.url) { alert(json.error ?? 'Erro ao enviar foto.'); return }
+      setGaleriaFotos(prev => { const n = [...prev]; n[slot] = json.url!; return n })
+    } finally {
+      setUploadingSlot(null)
+      const ref = galeriaRefs[slot]
+      if (ref.current) ref.current.value = ''
+    }
+  }
+
+  async function handleGaleriaDelete(slot: number) {
+    if (!confirm('Remover esta foto da galeria?')) return
+    const res = await fetch('/api/atleta/delete-galeria', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ slot }),
+    })
+    if (res.ok) setGaleriaFotos(prev => { const n = [...prev]; n[slot] = null; return n })
+  }
+
+  // ── Highlights handlers ──────────────────────────────────────
+  async function saveSkillVideo(skill: string, url: string) {
+    if (savingSkill) return
+    setSavingSkill(skill)
+    setSkillStatus(null)
+    try {
+      if (!parseVideoUrl(url)) throw new Error('Use um link de vídeo do YouTube, TikTok, Instagram ou Vimeo.')
+      const res = await fetch('/api/atleta/highlights', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url, skill }),
+      })
+      const { highlight, error } = await res.json() as { highlight?: Highlight; error?: string }
+      if (!res.ok || !highlight) throw new Error(error ?? 'Não foi possível salvar o link.')
+      setHighlights(previous => [highlight, ...previous.filter(video => video.id !== highlight.id)])
+      setSkillStatus({ skill, message: 'Link salvo.', failed: false })
+    } catch (error) {
+      setSkillStatus({ skill, message: error instanceof Error ? error.message : 'Tente novamente.', failed: true })
+    } finally {
+      setSavingSkill(null)
+    }
+  }
+
+  async function handleDeleteHL(id: string) {
+    setDeletingHlId(id)
+    try {
+      const response = await fetch(`/api/atleta/highlights/${id}`, { method: 'DELETE' })
+      if (!response.ok) return
+      setHighlights(prev => prev.filter(h => h.id !== id))
+      if (playingHlId === id) setPlayingHlId(null)
+    } catch { /* silencia */ }
+    finally { setDeletingHlId(null) }
+  }
+
+  // ── Salvar currículo ──────────────────────────────────────────
+  async function handleSave(e: React.FormEvent) {
+    e.preventDefault()
+    if (!uid) return
+    setSaving(true); setSaveErr(null); setSaved(false)
+
+    try {
+      // 1. Campos DB (bio, altura, peso, pé, clube atual)
+      const res = await fetch('/api/atleta/salvar-curriculo', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId:      uid,
+          bio:         curriculo.bio.trim(),
+          altura:      curriculo.altura ? Number(curriculo.altura) : null,
+          peso:        curriculo.peso   ? Number(curriculo.peso)   : null,
+          peDominante: curriculo.peDominante,
+          clubeAtual:  curriculo.clubeAtual.trim(),
+        }),
+      })
+
+      if (!res.ok) {
+        const json = await res.json().catch(() => ({})) as { error?: string }
+        throw new Error(json.error ?? 'Não foi possível salvar. Tente novamente.')
+      }
+
+      // 2. Campos extras via user_metadata (sem alteração de schema)
+      const supabase = createClient()
+      const { error: metaErr } = await supabase.auth.updateUser({
+        data: {
+          telefone:          curriculo.telefone.trim(),
+          publicar_telefone: curriculo.publicarTelefone,
+          instagram_contato: curriculo.instagramContato.trim().replace(/^@/, ''),
+          clubes_anteriores: curriculo.clubesAnteriores.trim(),
+          campeonatos:       curriculo.campeonatos.trim(),
+          titulos:           curriculo.titulos.trim(),
+          premiacoes:        curriculo.premiacoes.trim(),
+        },
+      })
+      if (metaErr) throw new Error('Os dados principais foram salvos, mas não foi possível salvar os dados adicionais do currículo. Tente novamente.')
+
+      setSaved(true)
+      setTimeout(() => setSaved(false), 3000)
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Erro inesperado. Tente novamente.'
+      console.error('[perfil/handleSave]', err)
+      setSaveErr(msg)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  // ── Salvar identidade (nome / posição / cidade) ──────────────
+  async function handleSaveIdentidade(e: React.FormEvent) {
+    e.preventDefault()
+    if (!editNome.trim()) return
+    setErroId(null)
+    // Data de nascimento: permite preencher uma data ausente ou corrigir uma data inválida
+    if (!categoria && editDataNasc) {
+      const erroNasc = erroDataNascimento(editDataNasc)
+      if (erroNasc) { setErroId(erroNasc); return }
+    }
+    setSavingId(true)
+    if (!categoria && editDataNasc) {
+      const res = await fetch('/api/atleta/data-nascimento', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ dataNascimento: editDataNasc }),
+      })
+      if (!res.ok) {
+        const j = await res.json().catch(() => ({})) as { error?: string }
+        setErroId(j.error ?? 'Erro ao salvar a data de nascimento.')
+        setSavingId(false)
+        return
+      }
+      setDataNasc(editDataNasc)
+    }
+    const supabase = createClient()
+    const { error } = await supabase.auth.updateUser({
+      data: {
+        nome:    editNome.trim(),
+        posicao: editPosicao,
+        cidade:  editCidade.trim(),
+        bairro:  editBairro.trim(),
+        pais:    editPais.trim(),
+      },
+    })
+    if (!error) {
+      setMeta(m => m ? { ...m, nome: editNome.trim(), posicao: editPosicao, cidade: editCidade.trim(), bairro: editBairro.trim(), pais: editPais.trim() } : m)
+      setSavedId(true)
+      setTimeout(() => { setSavedId(false); setEditingId(false) }, 1500)
+    } else {
+      setErroId('Não foi possível salvar os dados do perfil. Tente novamente.')
+    }
+    setSavingId(false)
+  }
+
+  // ── Loading — skeleton ───────────────────────────────────────
+  if (loading) {
+    return (
+      <main className="mc-screen" style={{ background: 'var(--mc-canvas)', minHeight: '100dvh', fontFamily: 'inherit' }}>
+        {/* Nav */}
+        <nav style={{ padding: '16px 24px', paddingTop: 'calc(16px + env(safe-area-inset-top))', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+          <Link href="/" aria-label="MeuCraque, início" style={{ fontSize: '16px', fontWeight: 800, color: 'white' }} className="inline-block no-underline text-inherit">⚽ <span style={{ color: 'var(--mc-accent)' }}>MEUCRAQUE</span><span style={{ color: 'white' }}>.com</span></Link>
+          <div className="skel" style={{ width: 32, height: 12, borderRadius: 6 }} />
+        </nav>
+        <div style={{ maxWidth: '480px', margin: '0 auto', padding: '28px 20px 80px' }}>
+          {/* Header card */}
+          <div style={{ borderRadius: '20px', background: 'var(--mc-surface)', border: '1px solid rgba(34,197,94,0.08)', marginBottom: 16, overflow: 'hidden' }}>
+            <div className="skel" style={{ height: 110, borderRadius: 0 }} />
+            <div style={{ padding: '28px 20px 22px' }}>
+              <div className="skel" style={{ width: '52%', height: 20, marginBottom: 10 }} />
+              <div className="skel" style={{ width: '36%', height: 13, marginBottom: 24 }} />
+              <div className="skel" style={{ width: '100%', height: 5, borderRadius: 3, marginBottom: 8 }} />
+              <div className="skel" style={{ width: '100%', height: 5, borderRadius: 3 }} />
+            </div>
+          </div>
+          {/* ID card */}
+          <div className="skel" style={{ height: 76, borderRadius: 16, marginBottom: 16 }} />
+          {/* Stats grid */}
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 24 }}>
+            <div className="skel" style={{ height: 80, borderRadius: 14 }} />
+            <div className="skel" style={{ height: 80, borderRadius: 14 }} />
+          </div>
+          {/* Trajectory button */}
+          <div className="skel" style={{ height: 66, borderRadius: 16, marginBottom: 24 }} />
+          {/* Form area */}
+          <div className="skel" style={{ height: 44, borderRadius: 10, marginBottom: 16 }} />
+          <div className="skel" style={{ height: 44, borderRadius: 10, marginBottom: 16 }} />
+          <div className="skel" style={{ height: 52, borderRadius: 14, marginBottom: 8 }} />
+        </div>
+      </main>
+    )
+  }
+  if (!meta) return null
+
+  const categoria = dataNasc ? calcularCategoria(dataNasc) : null
+  const initials  = getInitials(meta.nome)
+
+  const inputStyle: React.CSSProperties = {
+    width: '100%', padding: '13px 14px', borderRadius: '10px', boxSizing: 'border-box',
+    background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.09)',
+    color: 'white', fontSize: '16px', outline: 'none', 
+    transition: 'border-color .2s, box-shadow .2s',
+  }
+  const labelStyle: React.CSSProperties = {
+    display: 'block', fontSize: '11px', fontWeight: 700,
+    color: 'rgba(255,255,255,0.4)', marginBottom: '7px',
+    letterSpacing: '0.06em', textTransform: 'uppercase',
+  }
+
+  // ── Render ────────────────────────────────────────────────────────────────
+
+  return (
+    <main className="mc-screen" style={{ background: 'var(--mc-canvas)', minHeight: '100dvh',  color: 'white', overscrollBehaviorY: 'none' }}>
+      <style>{`
+        @keyframes barGrow  { from{width:0} to{width:var(--w)} }
+        @keyframes fadeUp   { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+        @keyframes glowPulse {
+          0%,100%{ box-shadow:0 0 0 2px rgba(0,255,136,0.15) }
+          50%    { box-shadow:0 0 0 2px rgba(0,255,136,0.38), 0 0 24px rgba(0,255,136,0.12) }
+        }
+        @keyframes dotPulse {
+          0%,100%{ opacity:1; transform:scale(1)  }
+          50%    { opacity:.4; transform:scale(.65)}
+        }
+        .avaliacao-card { animation: fadeUp .45s ease forwards; }
+        .action-btn {
+          display:flex; align-items:center; gap:10px; padding:15px 18px; border-radius:14px;
+          border:1px solid rgba(255,255,255,0.08); background:rgba(255,255,255,0.03);
+          color:white; text-decoration:none; font-size:14px; font-weight:600;
+          transition:border-color 0.2s,background 0.2s; cursor:pointer;
+          min-height:52px;
+        }
+        .action-btn:hover  { border-color:rgba(34,197,94,0.3); background:rgba(34,197,94,0.05); }
+        .action-btn:active { transform:scale(.98); opacity:.88; transition:transform .08s,opacity .08s; }
+        input[type=number]::-webkit-inner-spin-button { -webkit-appearance:none; }
+        select option { background:#0b1610; }
+        textarea { resize:none; }
+        textarea:focus,input:focus,select:focus { border-color:rgba(0,255,136,0.3) !important; outline:none; box-shadow:0 0 0 3px rgba(0,255,136,0.08) !important; }
+        @keyframes revealUp {
+          from { opacity:0; transform:translateY(8px) }
+          to   { opacity:1; transform:translateY(0) }
+        }
+        .traj-btn {
+          display:flex; align-items:center; gap:14px; padding:15px 18px; border-radius:16px;
+          border:1px solid rgba(255,255,255,0.09); background:rgba(255,255,255,0.025);
+          color:white; text-decoration:none; width:100%; box-sizing:border-box;
+          transition:border-color .2s, background .2s;
+          min-height:58px;
+        }
+        .traj-btn:hover  { border-color:rgba(0,255,136,0.28); background:rgba(0,255,136,0.04); }
+        .traj-btn:active { transform:scale(.98); opacity:.9; transition:transform .08s,opacity .08s; }
+        .share-btn {
+          width:100%; padding:17px 18px; border-radius:14px;
+          border:1.5px solid rgba(0,255,136,0.28); background:rgba(0,255,136,0.06);
+          color:white; font-weight:700; font-size:15px; cursor:pointer;
+          font-family:system-ui,sans-serif;
+          display:flex; align-items:center; gap:12px;
+          transition:border-color .2s, background .2s, box-shadow .2s;
+          min-height:56px;
+        }
+        .share-btn:hover  { border-color:rgba(0,255,136,0.45); background:rgba(0,255,136,0.1); box-shadow:0 0 28px rgba(0,255,136,0.1); }
+        .share-btn:active { transform:scale(.97); opacity:.9; transition:transform .08s,opacity .08s; }
+        .passo-item {
+          display:flex; align-items:center; gap:14px; padding:15px 16px;
+          border-radius:14px; transition:border-color .2s, background .2s;
+        }
+        .passo-item:active { transform:scale(.99); opacity:.9; }
+        @keyframes hlReveal {
+          from { opacity:0; transform:translateY(8px) }
+          to   { opacity:1; transform:translateY(0) }
+        }
+        .hl-card { animation: hlReveal .35s ease forwards; }
+        .hl-del-btn {
+          background:none; border:none; cursor:pointer; padding:6px 8px; border-radius:8px;
+          color:rgba(255,255,255,0.22); font-size:14px; line-height:1;
+          transition:color .15s, background .15s;
+        }
+        .hl-del-btn:hover { color:#ef4444; background:rgba(239,68,68,0.1); }
+        .hl-add-input {
+          width:100%; padding:11px 14px; border-radius:10px; box-sizing:border-box;
+          background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1);
+          color:white; font-size:16px; outline:none; font-family:system-ui,sans-serif;
+          transition:border-color .2s;
+        }
+        .hl-add-input:focus { border-color:rgba(0,255,136,0.3); }
+        .hl-add-input::placeholder { color:rgba(255,255,255,0.2); }
+        .hl-add-input:focus { border-color:rgba(0,255,136,0.3); box-shadow:0 0 0 3px rgba(0,255,136,0.08); }
+        .profile-quick-actions {
+          display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;
+        }
+        .profile-quick-actions a {
+          flex:1 1 120px; display:grid; place-items:center; min-height:44px;
+          padding:8px; border:1px solid #385346; border-radius:12px;
+          color:#f0f6f1; text-align:center; text-decoration:none; font-weight:700; font-size:13px;
+        }
+        .profile-quick-actions a:hover { border-color:#718279; background:#18241e; }
+        .action-btn.profile-card-share { background:var(--mc-accent); color:var(--mc-on-accent); border-color:var(--mc-accent); }
+        .action-btn.profile-card-share:hover { background:#c6ff60; }
+        .share-btn.profile-link-share { border:1px solid #385346; background:#121f18; }
+        .share-btn.profile-link-share:hover { border-color:#718279; background:#18241e; }
+        .profile-card-share div span + span, .profile-card-share > span:last-child { color:#294317 !important; }
+        .profile-quick-actions a:focus-visible, .profile-card-share:focus-visible {
+          outline:2px solid #b3f737; outline-offset:3px;
+        }
+        /* Save button */
+        button[type=submit]:active { transform:scale(.98); opacity:.88; transition:transform .08s; }
+      `}</style>
+
+      {/* ── Nav ── */}
+      <nav style={{ padding:'16px 24px', paddingTop:'calc(16px + env(safe-area-inset-top))', display:'flex', alignItems:'center', justifyContent:'space-between', borderBottom:'1px solid rgba(255,255,255,0.06)' }}>
+        <Link href="/" style={{ fontSize:'16px', fontWeight:800, color:'white', textDecoration:'none', letterSpacing:'0.03em' }}>
+          ⚽ <span style={{ color: 'var(--mc-accent)' }}>MEUCRAQUE</span><span style={{ color: 'white' }}>.com</span>
+        </Link>
+        {uid && <VisitNotifications ownerId={uid} icon={
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        } />}
+        <button
+          onClick={async () => {
+            const supabase = createClient()
+            const { error } = await supabase.auth.signOut()
+            if (error) {
+              alert('Não foi possível sair. Tente novamente.')
+              return
+            }
+            window.location.replace('/')
+          }}
+          style={{ background:'none', border:'none', color:'rgba(255,255,255,0.3)', fontSize:'13px', cursor:'pointer' }}
+        >
+          Sair
+        </button>
+      </nav>
+
+      <div style={{ maxWidth:'480px', margin:'0 auto', padding:'28px 20px', paddingBottom:'calc(80px + env(safe-area-inset-bottom))' }}>
+
+        <p style={{ color: '#b3f737', fontSize: 13, fontWeight: 800, margin: '0 0 12px' }}>Meu Perfil</p>
+
+
+        {/* ── Stats grid ── */}
+        {uid && <ActivityCards ownerId={uid} visits={{ ...visitasStats, total: visitasStats.total || visitCount }} likesTotal={curtidas} />}
+
+        {/* ── Header card ── */}
+        <div style={{
+          borderRadius:'20px', overflow:'hidden',
+          background:'#101a15', border:'1px solid #304239',
+          marginBottom:'16px',
+        }}>
+          <div style={{ display:'grid', justifyItems:'center', gap:10, padding:'16px 16px 0', background:'#0c1711' }}>
+            {/* Foto ou iniciais — label nativo garante abertura do seletor em iOS/Android */}
+            <div id="foto" style={{ scrollMarginTop: 80, position:'relative', width:'100%', maxWidth:'264px' }}>
+              <label htmlFor="foto-input" style={{
+                display:'block', width:'100%',
+                filter:'drop-shadow(0 12px 20px rgba(0,0,0,0.45))',
+                cursor: uploadingFoto ? 'wait' : 'pointer',
+                position:'relative',
+              }}>
+                <input
+                  id="foto-input"
+                  ref={fotoInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/gif"
+                  disabled={uploadingFoto}
+                  style={{ position:'absolute', width:'1px', height:'1px', opacity:0, pointerEvents:'none' }}
+                  onChange={handleFotoChange}
+                />
+                <AthletePortrait src={avatarUrl} name={meta.nome || 'Atleta'} initials={initials} />
+                {/* overlay câmera — só aparece sem foto ou durante upload */}
+                {(!avatarUrl || uploadingFoto) && (
+                  <div style={{
+                    position:'absolute', inset:0,
+                    background: uploadingFoto ? 'rgba(0,0,0,0.65)' : 'rgba(0,0,0,0.32)',
+                    display:'flex', alignItems:'center', justifyContent:'center',
+                    transition:'background 0.2s',
+                  }}>
+                    <span style={{ fontSize:'18px' }}>{uploadingFoto ? '⏳' : '📷'}</span>
+                  </div>
+                )}
+              </label>
+            </div>
+            <div style={{ paddingBottom:'16px' }}>
+              <span style={{ display:'block', textAlign:'center', fontSize:11, color:'#c4d0c9', letterSpacing:'.12em', textTransform:'uppercase', fontWeight:800 }}>{categoria}</span>
+              <button type="button" disabled={uploadingFoto} onClick={() => fotoInputRef.current?.click()} style={{ display:'flex', width:'100%', minHeight:48, margin:'12px 0 8px', alignItems:'center', justifyContent:'center', gap:8, background:'#b3f737', color:'#08120d', border:0, borderRadius:12, cursor:uploadingFoto ? 'wait' : 'pointer', font:'inherit', fontWeight:800 }}><span aria-hidden="true">📷</span>{uploadingFoto ? 'Salvando foto…' : 'Trocar foto'}</button>
+              <p style={{ margin:'0 0 4px', textAlign:'center', fontSize:12, lineHeight:1.5, color:'#aebdb4' }}>Use uma foto sua, sozinho e de frente.</p>
+            </div>
+          </div>
+
+          <div id="identidade" style={{ padding:'28px 20px 20px', scrollMarginTop: 80 }}>
+
+            {/* ── Identidade: exibição ou edição inline ── */}
+            {editingId ? (
+              <form onSubmit={handleSaveIdentidade} style={{ marginBottom:'16px', display:'flex', flexDirection:'column', gap:'10px' }}>
+                {/* Nome */}
+                <div style={{ display:'flex', flexDirection:'column', gap:'4px' }}>
+                  <label style={{ fontSize:'10px', fontWeight:700, color:'rgba(255,255,255,0.4)', letterSpacing:'0.08em', textTransform:'uppercase' }}>Nome</label>
+                  <input
+                    value={editNome} onChange={e => setEditNome(e.target.value)}
+                    required placeholder="Seu nome completo"
+                    style={{ background:'rgba(255,255,255,0.07)', border:'1px solid rgba(255,255,255,0.15)', borderRadius:'10px', padding:'10px 14px', color:'white', fontSize:'16px', fontWeight:600, outline:'none' }}
+                  />
+                </div>
+                {/* Posição */}
+                <div style={{ display:'flex', flexDirection:'column', gap:'4px' }}>
+                  <label style={{ fontSize:'10px', fontWeight:700, color:'rgba(255,255,255,0.4)', letterSpacing:'0.08em', textTransform:'uppercase' }}>Posição</label>
+                  <select
+                    value={editPosicao} onChange={e => setEditPosicao(e.target.value)}
+                    style={{ background:'#0e1a12', border:'1px solid rgba(255,255,255,0.15)', borderRadius:'10px', padding:'10px 14px', color: editPosicao ? 'white' : 'rgba(255,255,255,0.35)', fontSize:'14px', outline:'none' }}
                   >
                     <option value="">Selecionar posição</option>
                     {['Goleiro','Lateral Direito','Lateral Esquerdo','Zagueiro','Volante','Meia','Meia-Atacante','Ponta Direita','Ponta Esquerda','Atacante','Centro-Avante'].map(p => (
