@@ -109,7 +109,7 @@ export function CareerRadar() {
           <p style={{ margin: '0 0 6px' }}>{result.next[1]}</p>
           <Link className={styles.nextLink} href={result.next[3]}>{result.next[2]} →</Link>
         </div>
-      ) : <p style={{ margin: 0, color: '#c4d0c9' }}>Seu radar aparece aqui depois que você responder ao teste acima.</p>}
+      ) : <p style={{ margin: 0, color: '#c4d0c9' }}>Seu radar aparece aqui depois que você <Link href="/teste-seu-nivel">responder ao teste</Link>.</p>}
     </section>
   )
 }

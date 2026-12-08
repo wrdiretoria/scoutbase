@@ -8,6 +8,7 @@ type Request = { id: string; requester_id: string; perfil: { nome: string | null
 export default function ConnectionRequests() {
   const [requests, setRequests] = useState<Request[] | null>(null)
   const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)
   useEffect(() => {
@@ -22,17 +23,20 @@ export default function ConnectionRequests() {
   async function respond(id: string, acao: 'aceitar' | 'recusar') {
     setBusy(id)
     setError('')
+    setNotice('')
     try {
       const response = await fetch(`/api/conexoes/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ acao }) })
       const data = await response.json()
       if (!response.ok) throw new Error(data.error ?? 'Não foi possível responder ao pedido.')
       setRequests(previous => previous?.filter(request => request.id !== id) ?? [])
+      setNotice(acao === 'aceitar' ? 'Conexão aceita. Vocês já podem conversar.' : 'Solicitação recusada.')
     } catch (error) { setError(error instanceof Error ? error.message : 'Falha de conexão. Tente novamente.') }
     finally { setBusy(null) }
   }
 
   return <section aria-label="Pedidos de conexão" style={{ marginBottom: 20 }}>
     <h2 style={{ fontSize: 18 }}>Pedidos de conexão{requests?.length ? ` (${requests.length})` : ''}</h2>
+    {notice && <p role="status">{notice}</p>}
     {error && <div role="alert"><p>{error}</p><button type="button" onClick={() => { setError(''); setAttempt(value => value + 1) }} style={{ minHeight: 44 }}>Tentar novamente</button></div>}
     {requests === null && !error && <p>Carregando pedidos…</p>}
     {requests?.length === 0 && <p style={{ color: '#aebdb4', fontSize: 13 }}>Nenhum pedido pendente.</p>}
