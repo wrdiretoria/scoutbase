@@ -14,7 +14,7 @@ export async function GET() {
     if (!user) return NextResponse.json({ error: 'Não autenticado.' }, { status: 401 })
 
     if (!await isVerifiedTrainer(user.id)) {
-      return NextResponse.json({ error: 'Apenas treinadores podem listar solicitações.' }, { status: 403 })
+      return NextResponse.json({ code: 'TRAINER_APPROVAL_REQUIRED', error: 'Sua conta precisa de aprovação para receber e responder convites de avaliação.' }, { status: 403 })
     }
 
     type Solicitacao = { atletaId: string; atletaNome: string; atletaMcId: string; ts: string }
@@ -27,4 +27,5 @@ export async function GET() {
     return NextResponse.json({ error: 'Erro ao buscar solicitações.' }, { status: 500 })
   }
 }
+
 

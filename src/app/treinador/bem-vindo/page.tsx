@@ -1,4 +1,5 @@
 'use client'
+import { calcularProgressoTreinador } from '@/lib/trainer-profile-progress'
 
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -38,6 +39,7 @@ export default function TreinadorBemVindoPage() {
   const [temQuest,      setTemQuest]     = useState(false)
   const [temCurriculo,  setTemCurriculo] = useState(false)
   const [loading,       setLoading]      = useState(true)
+  const [pontos, setPontos] = useState(0)
 
   useEffect(() => {
     const supabase = createClient()
@@ -64,17 +66,17 @@ export default function TreinadorBemVindoPage() {
             const temCurr = !!(pr.bio || meta.clubes_trabalhados)
             setTemCurriculo(temCurr)
           }
+          const filled = (value: unknown) => typeof value === 'string' && value.trim().length > 0
+          setPontos(calcularProgressoTreinador({
+            temFoto: filled(p?.avatar_url), temEspec: filled(meta.especialidade), temBio: filled(p?.bio),
+            temClubeAtual: filled(meta.clube_atual), temClubesAnt: filled(meta.clubes_trabalhados),
+            temCert: filled(meta.certificacoes), temConquistas: filled(meta.conquistas),
+            temTelefone: filled(meta.telefone), temRedes: ['instagram','tiktok','youtube','outras'].some(key => filled(meta[key])),
+          }))
           setLoading(false)
         })
     })
   }, [router])
-
-  // Progresso: base(20) + foto(20) + questionario(30) + curriculo(30)
-  const pontos =
-    20 +
-    (avatarUrl ? 20 : 0) +
-    (temQuest ? 30 : 0) +
-    (temCurriculo ? 30 : 0)
 
   const progAnim = useCounter(pontos, 700, 900)
 
@@ -315,7 +317,7 @@ export default function TreinadorBemVindoPage() {
               <p style={{ margin:0, fontSize:'12px', color:'rgba(255,255,255,0.4)', lineHeight:1.5 }}>
                 {temQuest
                   ? 'Você respondeu as 10 perguntas'
-                  : 'Responda 10 perguntas e ganhe +30 pontos no perfil'}
+                  : 'Responda 10 perguntas para apresentar sua forma de trabalhar'}
               </p>
             </div>
             <span style={{ color: temQuest ? 'rgba(34,197,94,0.5)' : 'rgba(245,158,11,0.5)', fontSize:'20px', flexShrink:0 }}>→</span>
@@ -347,7 +349,7 @@ export default function TreinadorBemVindoPage() {
               <p style={{ margin:0, fontSize:'12px', color:'rgba(255,255,255,0.4)', lineHeight:1.5 }}>
                 {temCurriculo
                   ? 'Histórico e certificações cadastrados'
-                  : 'Clubes, certificações e conquistas valem +30 pontos'}
+                  : 'Adicione sua experiência, formação e conquistas'}
               </p>
             </div>
             <span style={{ color: temCurriculo ? 'rgba(34,197,94,0.5)' : 'rgba(96,165,250,0.5)', fontSize:'20px', flexShrink:0 }}>→</span>
@@ -379,3 +381,4 @@ export default function TreinadorBemVindoPage() {
     </main>
   )
 }
+

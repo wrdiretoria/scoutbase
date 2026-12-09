@@ -1,3 +1,4 @@
+import { publicProfileHref } from '@/lib/profile-id'
 import { NextRequest, NextResponse } from 'next/server'
 import { createPublicAdminClient, createServerClient, createAdminClient } from '@/lib/supabase'
 import { getNetworkIds } from '@/lib/network'
@@ -52,7 +53,7 @@ export async function GET() {
     const since = new Date(Date.now() - STORY_LIFETIME_MS).toISOString()
     const network = await getNetworkIds(admin, user.id)
     const [newAthletes, posts, highlights] = await Promise.all([
-      admin.from('profiles').select('id,nome,avatar_url,criado_em').not('athlete_id', 'is', null)
+      admin.from('profiles').select('id,nome,avatar_url,criado_em,athlete_id').not('athlete_id', 'is', null)
         .gt('criado_em', since).order('criado_em', { ascending: false }).limit(100),
       admin.from('feed_posts').select('id,author_id,author_type,body,created_at').in('author_id', network)
         .gt('created_at', since).order('created_at', { ascending: false }).limit(100),
@@ -65,7 +66,7 @@ export async function GET() {
     const activity = [
       ...curricula.map(p => ({ id: `curriculum-${p.id}`, authorId: p.author_id, createdAt: p.created_at,
         caption: p.body, href: p.author_type === 'clube' ? `/clube/${p.author_id}` : p.author_type === 'treinador' ? `/treinador/${p.author_id}` : p.author_type === 'atleta' ? `/jogador/${p.author_id}` : '/feed' })),
-      ...(newAthletes.data ?? []).map(p => ({ id: `signup-${p.id}`, authorId: p.id, createdAt: p.criado_em, caption: 'Entrou no MeuCraque', href: `/jogador/${p.id}` })),
+      ...(newAthletes.data ?? []).map(p => ({ id: `signup-${p.id}`, authorId: p.id, createdAt: p.criado_em, caption: 'Entrou no MeuCraque', href: publicProfileHref(p.id, p.athlete_id) })),
       ...(posts.data ?? []).filter(p => !['Atualizou o currículo de treinador.', 'Criou o perfil institucional.', 'Atualizou o perfil institucional.', 'Atualizou a foto de perfil.'].includes(p.body)).map(p => ({ id: `post-${p.id}`, authorId: p.author_id, createdAt: p.created_at, caption: p.body || 'Nova publicação no Feed', href: '/feed' })),
       ...(highlights.data ?? []).map(h => ({ id: `highlight-${h.id}`, authorId: h.profile_id, createdAt: h.created_at, caption: 'Adicionou um novo vídeo', href: `/jogador/${h.profile_id}` })),
     ]
@@ -138,3 +139,4 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Não foi possível publicar. Tente novamente.' }, { status: 503 })
   }
 }
+

@@ -12,3 +12,10 @@ export function displayTrainerId(value:string|null|undefined):string {
   const raw=value.replace(/^TR-/i,'')
   return /^\d+$/.test(raw)?raw.replace(/^0+(?=\d)/,'').padStart(2,'0'):raw
 }
+
+/** Route recent registrations to the correct kind of public profile. */
+export function publicProfileHref(id: string, profileId: string | null | undefined): string {
+  if (/^TR-/i.test(profileId ?? '')) return `/treinador/${id}`
+  if (/^(?:MC-)?\d{1,5}$/i.test(profileId ?? '')) return `/jogador/${id}`
+  return '/feed'
+}
