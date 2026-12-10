@@ -285,6 +285,9 @@ export default function TreinadorDashboardPage() {
   const [likes, setLikes] = useState<number | null>(null)
   const [loading,       setLoading]       = useState(true)
   const [solicitacoes,  setSolicitacoes]  = useState<{ atletaId: string; atletaNome: string; atletaMcId: string; ts: string }[]>([])
+  const [conviteError, setConviteError] = useState<string | null>(null)
+  const [convitesLoaded, setConvitesLoaded] = useState(false)
+  const [convitesNow, setConvitesNow] = useState(0)
   const [uploadingFoto, setUploadingFoto] = useState(false)
   const [totalEscolinhas, setTotalEscolinhas] = useState<number | null>(null)
   const [escolinhas, setEscolinhas] = useState<{ id: string; nome: string }[]>([])
@@ -376,7 +379,15 @@ export default function TreinadorDashboardPage() {
         const semanaPast = new Date(Date.now() - 7 * 86_400_000).toISOString()
 
         // Inicia convite em paralelo com as queries de avaliação
-        const convitePromise = fetch('/api/convite/listar').catch(() => null)
+        const convitePromise = fetch('/api/convite/listar').then(async response => {
+          const data = await response.json() as { solicitacoes?: typeof solicitacoes; error?: string }
+          if (!response.ok) throw new Error(data.error ?? 'Não foi possível carregar seus convites. Recarregue a página para tentar novamente.')
+          setSolicitacoes(data.solicitacoes ?? [])
+          setConvitesNow(Date.now())
+          setConviteError(null)
+        }).catch((error: unknown) => {
+          setConviteError(error instanceof Error ? error.message : 'Não foi possível carregar seus convites. Recarregue a página para tentar novamente.')
+        }).finally(() => setConvitesLoaded(true))
 
         // avRecentes agora entra no mesmo Promise.all — eliminando 1 round-trip serial
         const [
@@ -424,11 +435,7 @@ export default function TreinadorDashboardPage() {
 
         // ── Solicitações pendentes (já estava rodando em paralelo) ──
         try {
-          const solRes = await convitePromise
-          if (solRes?.ok) {
-            const solJson = await solRes.json() as { solicitacoes: { atletaId: string; atletaNome: string; atletaMcId: string; ts: string }[] }
-            setSolicitacoes(solJson.solicitacoes ?? [])
-          }
+          await convitePromise
         } catch { /* ignorar */ }
       } catch { /* avaliacoes table may not exist yet */ }
 
@@ -732,7 +739,7 @@ export default function TreinadorDashboardPage() {
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
               {solicitacoes.map((sol) => {
-                const dias = Math.floor((Date.now() - new Date(sol.ts).getTime()) / 86_400_000)
+                const dias = Math.max(0, Math.floor((convitesNow - new Date(sol.ts).getTime()) / 86_400_000))
                 const quando = dias === 0 ? 'Hoje' : dias === 1 ? 'Ontem' : `${dias}d atrás`
                 const initials = sol.atletaNome.split(' ').slice(0,2).map((n: string) => n[0] ?? '').join('').toUpperCase()
                 return (
@@ -777,7 +784,8 @@ export default function TreinadorDashboardPage() {
         )}
 
         {/* ── Zero state convites ── */}
-        {solicitacoes.length === 0 && (
+        {conviteError && <p role="alert" style={{ padding: '16px', border: '1px solid rgba(251,191,36,0.35)', borderRadius: '14px', color: '#fbbf24', marginBottom: '24px' }}>{conviteError}</p>}
+        {convitesLoaded && !conviteError && solicitacoes.length === 0 && (
           <div className="a4" style={{
             padding: '20px', background: 'rgba(179,247,55,0.04)',
             border: '1px solid rgba(179,247,55,0.14)', borderRadius: '18px', marginBottom: '24px',
