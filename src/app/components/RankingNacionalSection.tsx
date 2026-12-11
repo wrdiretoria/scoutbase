@@ -1,7 +1,6 @@
 import Link from 'next/link'
 import { createAdminClient } from '@/lib/supabase'
 import { formatNome } from '@/lib/formatNome'
-import { fetchOvrMapByUuid } from '@/lib/ovr'
 import LoadMoreCardsRow from './LoadMoreCardsRow'
 import type { MaisCard } from '@/app/api/landing/mais/route'
 
@@ -12,14 +11,13 @@ const LIMIT = 12
 export default async function RankingNacionalSection() {
   const admin = createAdminClient()
 
-  const [profilesRes, ovrByUuid, countRes] = await Promise.all([
+  const [profilesRes, countRes] = await Promise.all([
     admin
       .from('profiles')
       .select('id, nome, athlete_id, avatar_url, fotos, criado_em')
       .like('athlete_id', 'MC-%')
       .order('criado_em', { ascending: false })
       .limit(LIMIT),
-    fetchOvrMapByUuid(admin),
     admin
       .from('profiles')
       .select('id', { count: 'exact', head: true })
@@ -44,7 +42,7 @@ export default async function RankingNacionalSection() {
       posicao: null,
       athlete_id: p.athlete_id,
       foto: fotos[0] ?? p.avatar_url ?? null,
-      ovr: ovrByUuid.get(p.id) ?? null,
+      ovr: null,
       categoria: null,
     }
   })

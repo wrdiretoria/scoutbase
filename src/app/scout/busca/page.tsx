@@ -6,7 +6,6 @@
 import Link from 'next/link'
 import { createAdminClient, createServerClient } from '@/lib/supabase'
 import { listAllUsers } from '@/lib/auth'
-import { fetchOvrMap } from '@/lib/ovr'
 import { getBoostedProfileIds } from '@/lib/boosts'
 import { buscasRestantesNoMes, registrarBusca } from '@/lib/entitlements'
 import ScoutFiltros from './ScoutFiltros'
@@ -73,12 +72,11 @@ export default async function ScoutBuscaPage({ searchParams }: Props) {
   const atletaUsers = users.filter(u => u.user_metadata?.tipo === 'atleta')
 
   const ids = atletaUsers.map(u => u.id)
-  const [profilesRes, ovrMap, boostedIds] = await Promise.all([
+  const [profilesRes, boostedIds] = await Promise.all([
     admin
       .from('profiles')
-      .select('id, athlete_id, data_nascimento, bio, altura, peso, pe_dominante, clube_atual, avatar_url')
+      .select('id, athlete_id, data_nascimento, bio, altura, peso, pe_dominante, clube_atual, avatar_url, criado_em')
       .in('id', ids),
-    fetchOvrMap(admin),
     getBoostedProfileIds(admin),
   ])
 
@@ -90,15 +88,13 @@ export default async function ScoutBuscaPage({ searchParams }: Props) {
       const nome = meta.nome ?? 'Atleta'
       const p = profileMap.get(u.id)
       const dataNasc   = (p?.data_nascimento as string | null) ?? null
-      const athleteId  = (p?.athlete_id as string | null) ?? null
-      const ovr        = athleteId ? (ovrMap.get(athleteId) ?? null) : null
       const promovido  = (meta.promovido_ate ? new Date(meta.promovido_ate) > agora : false) || boostedIds.has(u.id)
       return {
         id: u.id,
         nome,
         posicao:     meta.posicao ?? '',
         cidade:      meta.cidade  ?? '',
-        ovr,
+        criadoEm: p?.criado_em ?? u.created_at,
         promovido,
         pos:         posAbrev(meta.posicao ?? ''),
         categoria:   dataNasc ? categoriaDoAtleta(dataNasc) : null,
@@ -112,16 +108,15 @@ export default async function ScoutBuscaPage({ searchParams }: Props) {
         initials:    getInitials(nome),
       }
     })
-    // Promovidos primeiro, depois por OVR
+    // Promovidos primeiro, depois pelos cadastros recentes
     .sort((a, b) => {
       if (a.promovido && !b.promovido) return -1
       if (!a.promovido && b.promovido) return 1
-      return (b.ovr ?? 0) - (a.ovr ?? 0)
+      return (b.criadoEm ?? '').localeCompare(a.criadoEm ?? '') || a.id.localeCompare(b.id)
     })
 
   // Aplica filtros
   const filtered = atletas.filter(a => {
-    if (!a.ovr) return false
     if (!a.avatarUrl) return false
     if (posicaoFiltro && a.posicao !== posicaoFiltro) return false
     if (categoriaFiltro && a.categoria !== categoriaFiltro) return false
@@ -281,16 +276,6 @@ export default async function ScoutBuscaPage({ searchParams }: Props) {
                       {atleta.avatarUrl
                         ? <img src={atleta.avatarUrl} alt={atleta.nome} style={{ width:'100%', height:'100%', objectFit:'cover' }} />
                         : atleta.initials}
-                    </div>
-                    <div style={{
-                      fontSize: '18px', fontWeight: 900,
-                      color: atleta.ovr ? '#b3f737' : 'rgba(255,255,255,0.2)',
-                      lineHeight: 1,
-                    }}>
-                      {atleta.ovr ?? '—'}
-                    </div>
-                    <div style={{ fontSize: '9px', color: 'rgba(255,255,255,0.3)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-                      OVR
                     </div>
                   </div>
 

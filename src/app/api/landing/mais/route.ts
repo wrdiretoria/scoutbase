@@ -1,6 +1,6 @@
+import { redactPublicEvaluation } from '@/lib/public-evaluation-data'
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase'
-import { fetchOvrMapByUuid } from '@/lib/ovr'
 import { categoriaDoAtleta } from '@/lib/categoria'
 
 export const dynamic = 'force-dynamic'
@@ -27,13 +27,13 @@ export async function GET(req: NextRequest) {
 
     // ── DESTAQUES: top OVR (OVR oficial, cacheado 60s) ───────────────────────────
     if (tipo === 'destaques') {
-      const [profilesRes, ovrByUuid] = await Promise.all([
+      const [profilesRes] = await Promise.all([
         admin
           .from('profiles')
           .select('id, nome, athlete_id, avatar_url, fotos, data_nascimento')
+          .order('criado_em', { ascending: false })
           .like('athlete_id', 'MC-%')
           .limit(500),
-        fetchOvrMapByUuid(admin),
       ])
 
       const profiles = (profilesRes.data ?? []) as {
@@ -43,9 +43,8 @@ export async function GET(req: NextRequest) {
       }[]
 
       const sorted = profiles
-        .map(p => ({ ...p, ovr: ovrByUuid.get(p.id) ?? null }))
-        .filter(p => p.ovr !== null)
-        .sort((a, b) => (b.ovr ?? 0) - (a.ovr ?? 0))
+        .map(p => ({ ...p, ovr: null }))
+          .filter(p => p.avatar_url || p.fotos?.some(Boolean))
 
       const page = sorted.slice(offset, offset + limit)
       const hasMore = sorted.length > offset + limit
@@ -63,15 +62,14 @@ export async function GET(req: NextRequest) {
         }
       })
 
-      return NextResponse.json({ items, hasMore })
+      return publicJson({ items, hasMore })
     }
 
     // ── VISITADOS: todos ordenados por visitas desc ───────────────────────────
     if (tipo === 'visitados') {
-      const [visitasRes, profilesRes, ovrByUuid] = await Promise.all([
+      const [visitasRes, profilesRes] = await Promise.all([
         admin.from('visitas').select('atleta_id'),
         admin.from('profiles').select('id, nome, athlete_id, avatar_url, fotos, criado_em').like('athlete_id', 'MC-%').order('criado_em', { ascending: false }),
-        fetchOvrMapByUuid(admin),
       ])
 
       const countMap = new Map<string, number>()
@@ -91,7 +89,7 @@ export async function GET(req: NextRequest) {
 
       const items: MaisCard[] = page.map(p => {
         const fotos = (p.fotos ?? []).filter((f): f is string => !!f)
-        const ovr = ovrByUuid.get(p.id) ?? null
+        const ovr = null
         return {
           id: p.id,
           nome: p.nome ?? 'Atleta',
@@ -103,19 +101,18 @@ export async function GET(req: NextRequest) {
         }
       })
 
-      return NextResponse.json({ items, hasMore })
+      return publicJson({ items, hasMore })
     }
 
     // ── NOVOS: mais recentes ───────────────────────────────────────────────────
     if (tipo === 'novos') {
-      const [profilesRes, ovrByUuid, countRes] = await Promise.all([
+      const [profilesRes, countRes] = await Promise.all([
         admin
           .from('profiles')
           .select('id, nome, athlete_id, avatar_url, fotos, criado_em')
           .like('athlete_id', 'MC-%')
           .order('criado_em', { ascending: false })
           .range(offset, offset + limit - 1),
-        fetchOvrMapByUuid(admin),
         admin.from('profiles').select('id', { count: 'exact', head: true }).like('athlete_id', 'MC-%'),
       ])
 
@@ -129,7 +126,7 @@ export async function GET(req: NextRequest) {
 
       const items: MaisCard[] = profiles.map(p => {
         const fotos = (p.fotos ?? []).filter((f): f is string => !!f)
-        const ovr = ovrByUuid.get(p.id) ?? null
+        const ovr = null
         return {
           id: p.id,
           nome: p.nome ?? 'Atleta',
@@ -141,12 +138,14 @@ export async function GET(req: NextRequest) {
         }
       })
 
-      return NextResponse.json({ items, hasMore })
+      return publicJson({ items, hasMore })
     }
 
-    return NextResponse.json({ items: [], hasMore: false })
+    return publicJson({ items: [], hasMore: false })
   } catch (err) {
     console.error('[landing/mais]', err)
-    return NextResponse.json({ items: [], hasMore: false })
+    return publicJson({ items: [], hasMore: false })
   }
 }
+
+function publicJson(data: unknown, init?: ResponseInit) { return NextResponse.json(redactPublicEvaluation(data), init) }

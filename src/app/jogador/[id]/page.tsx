@@ -54,7 +54,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const posicao = meta.posicao ? ` · ${meta.posicao}` : ''
   const cidade  = meta.cidade  ? ` · ${meta.cidade}` : ''
   const title   = `${nome}${posicao}${cidade} — Meu Craque`
-  const description = `Confira o perfil completo de ${nome} no Meu Craque: OVR, avaliações de treinadores, físico e currículo completo.`
+  const description = `Confira o perfil completo de ${nome} no Meu Craque: posição, vídeos e currículo esportivo.`
 
   return {
     title,
@@ -432,10 +432,11 @@ export default async function JogadorPublicoPage({ params }: Props) {
 
   const [categoria, ovr, ultimaAv, highlights, networkStats, atividadeRecente, { count: visitCount }] = await Promise.all([
     Promise.resolve(dataNasc ? categoriaDoAtleta(dataNasc) : null),
-    athleteId ? fetchOvrSingle(admin, athleteId) : Promise.resolve(null),
+    isOwner && athleteId ? fetchOvrSingle(admin, athleteId) : Promise.resolve(null),
     // Última avaliação com atributos detalhados (via auth UUID direto)
     (async () => {
       try {
+        if (!isOwner) return null
         const r = await admin.from('avaliacoes')
           .select('velocidade, visao_jogo, forca, finalizacao, posicionamento, tecnica, scout_score, observacao, professor_id, created_at, respostas, variante')
           .eq('aluno_id', id)
@@ -921,6 +922,7 @@ export default async function JogadorPublicoPage({ params }: Props) {
                 </p>
                 <p style={{ margin: 0, fontSize: '10px', color: 'rgba(255,255,255,0.3)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Categoria</p>
               </div>
+              {isOwner && <>
               <div style={{
                 background: 'var(--mc-surface)', border: '1px solid rgba(255,255,255,0.07)',
                 borderRadius: '14px', padding: '14px', textAlign: 'center',
@@ -931,6 +933,7 @@ export default async function JogadorPublicoPage({ params }: Props) {
                 }
                 <p style={{ margin: 0, fontSize: '10px', color: 'rgba(255,255,255,0.3)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Overall</p>
               </div>
+              </>}
             </div>
 
             {/* ── Perfil do atleta (questionário de cadastro) ── */}
@@ -1090,7 +1093,7 @@ export default async function JogadorPublicoPage({ params }: Props) {
               nome={nome}
               pos={pos}
               posicao={posicao}
-              ovr={ovr}
+              ovr={null}
               hasEvaluation={ultimaAv !== null}
               categoria={categoria}
               fotoUrl={avatarUrl || fotosArray[0] || null}

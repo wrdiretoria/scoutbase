@@ -44,6 +44,7 @@ export default function ScoutDashboardPage() {
   const [scout,    setScout]    = useState<ScoutMeta | null>(null)
   const [atletas,  setAtletas]  = useState<AtletaFav[]>([])
   const [loading,  setLoading]  = useState(true)
+  const [error, setError] = useState('')
 
   useEffect(() => {
     async function load() {
@@ -54,7 +55,17 @@ export default function ScoutDashboardPage() {
       const meta = user.user_metadata as Record<string, unknown>
       if (meta?.tipo !== 'scout') { router.push('/scout/busca'); return }
 
-      const favoritos: string[] = (meta.favoritos as string[] | null) ?? []
+      let favoritos: string[]
+      try {
+        const response = await fetch('/api/scout/favorito', { cache: 'no-store' })
+        if (!response.ok) throw new Error()
+        const data = await response.json() as { favoritos: string[] }
+        favoritos = data.favoritos
+      } catch {
+        setError('Não foi possível carregar seus favoritos. Atualize a página para tentar novamente.')
+        setLoading(false)
+        return
+      }
 
       setScout({
         nome:        (meta.nome        as string) ?? 'Scout',
@@ -110,7 +121,7 @@ export default function ScoutDashboardPage() {
       </main>
     )
   }
-  if (!scout) return null
+  if (!scout) return <main style={{ padding: 24, minHeight: '100dvh', background: 'var(--mc-canvas)', color: 'white' }}><p role="alert">{error}</p><Link href="/scout/busca">Voltar à busca</Link></main>
 
   const initials    = getInitials(scout.nome)
   const primeiroNome = scout.nome.split(' ')[0]
@@ -322,7 +333,7 @@ export default function ScoutDashboardPage() {
             }}>🏆</div>
             <div style={{ flex: 1 }}>
               <p style={{ margin: '0 0 2px', fontSize: 13, fontWeight: 700, color: 'rgba(255,255,255,0.8)' }}>Ranking global</p>
-              <p style={{ margin: 0, fontSize: 11, color: 'rgba(255,255,255,0.28)' }}>Top atletas por OVR · filtros disponíveis</p>
+              <p style={{ margin: 0, fontSize: 11, color: 'rgba(255,255,255,0.28)' }}>Explore atletas por posição, categoria e cidade</p>
             </div>
             <span style={{ color: 'rgba(255,255,255,0.18)', fontSize: 20 }}>›</span>
           </Link>

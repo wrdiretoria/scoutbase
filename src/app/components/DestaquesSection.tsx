@@ -1,6 +1,5 @@
 import Link from 'next/link'
 import { createAdminClient } from '@/lib/supabase'
-import { fetchOvrMapByUuid } from '@/lib/ovr'
 import { formatNome } from '@/lib/formatNome'
 import LoadMoreCardsRow from './LoadMoreCardsRow'
 import type { MaisCard } from '@/app/api/landing/mais/route'
@@ -14,11 +13,11 @@ const LIMIT = 6
 export default async function DestaquesSection() {
   const admin = createAdminClient()
 
-  const [ovrByUuid, profilesRes] = await Promise.all([
-    fetchOvrMapByUuid(admin),
+  const [profilesRes] = await Promise.all([
     admin
       .from('profiles')
       .select('id, nome, athlete_id, avatar_url, fotos, data_nascimento')
+      .order('criado_em', { ascending: false })
       .like('athlete_id', 'MC-%')
       .limit(200),
   ])
@@ -29,10 +28,7 @@ export default async function DestaquesSection() {
     data_nascimento: string | null
   }[]
 
-  const sorted = profiles
-    .map(p => ({ ...p, ovr: ovrByUuid.get(p.id) ?? null }))
-    .filter(p => p.ovr !== null)
-    .sort((a, b) => (b.ovr ?? 0) - (a.ovr ?? 0))
+  const sorted = profiles.filter(p => p.avatar_url || p.fotos?.some(Boolean))
 
   if (sorted.length === 0) return null
 
@@ -44,7 +40,7 @@ export default async function DestaquesSection() {
       posicao: null,
       athlete_id: p.athlete_id,
       foto: fotos[0] ?? p.avatar_url ?? null,
-      ovr: p.ovr,
+      ovr: null,
       categoria: categoriaDoAtleta(p.data_nascimento),
     }
   })
@@ -58,7 +54,7 @@ export default async function DestaquesSection() {
         <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: '28px' }}>
           <div>
             <p style={{ margin: '0 0 6px', fontSize: '11px', fontWeight: 700, letterSpacing: '0.18em', color: 'rgba(0,255,136,0.60)', textTransform: 'uppercase' }}>
-              ⭐ Melhores OVR
+              ⭐ Talentos da comunidade
             </p>
             <h2 style={{ margin: 0, fontSize: 'clamp(22px,4vw,34px)', fontWeight: 900, color: 'white', letterSpacing: '-0.028em', lineHeight: 1.06 }}>
               Atletas em <span style={{ color: '#00e676' }}>Destaque</span>

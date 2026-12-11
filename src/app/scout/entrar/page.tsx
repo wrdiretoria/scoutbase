@@ -142,6 +142,7 @@ export default function ScoutEntrarPage() {
 
         {/* Links */}
         <div style={{ marginTop: 24, textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <Link href="/scout/recuperar-senha" style={{ color: '#fbbf24', fontSize: 13 }}>Esqueceu a senha?</Link>
           <p style={{ margin: 0, fontSize: 13, color: 'rgba(255,255,255,0.35)' }}>
             Não tem conta?{' '}
             <Link href="/scout/cadastro" style={{ color: '#fbbf24', fontWeight: 700, textDecoration: 'none' }}>

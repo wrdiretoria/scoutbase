@@ -1,3 +1,4 @@
+import { redactPublicEvaluation } from '@/lib/public-evaluation-data'
 import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase'
 
@@ -108,11 +109,13 @@ export async function GET() {
       })
     }
 
-    return NextResponse.json({ items: items.slice(0, 24) }, {
+    return publicJson({ items: items.slice(0, 24) }, {
       headers: { 'Cache-Control': 'no-store' },
     })
   } catch (err) {
     console.error('[landing/atletas]', err)
-    return NextResponse.json({ items: [] })
+    return publicJson({ items: [] })
   }
 }
+
+function publicJson(data: unknown, init?: ResponseInit) { return NextResponse.json(redactPublicEvaluation(data), init) }

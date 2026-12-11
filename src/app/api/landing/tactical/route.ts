@@ -1,3 +1,4 @@
+import { redactPublicEvaluation } from '@/lib/public-evaluation-data'
 import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase'
 
@@ -76,7 +77,7 @@ export async function GET() {
       .order('created_at', { ascending: false })
 
     if (!avs || avs.length === 0) {
-      return NextResponse.json(EMPTY, { headers: { 'Cache-Control': 'no-store' } })
+      return publicJson(EMPTY, { headers: { 'Cache-Control': 'no-store' } })
     }
 
     const atletaIds = [...new Set(avs.map(a => a.aluno_id as string))]
@@ -248,12 +249,14 @@ export async function GET() {
       }
     }
 
-    return NextResponse.json(
+    return publicJson(
       { gol, def, mid, atk, treinador } as TacticalData,
       { headers: { 'Cache-Control': 's-maxage=60, stale-while-revalidate=300' } }
     )
   } catch (err) {
     console.error('[tactical]', err)
-    return NextResponse.json(EMPTY)
+    return publicJson(EMPTY)
   }
 }
+
+function publicJson(data: unknown, init?: ResponseInit) { return NextResponse.json(redactPublicEvaluation(data), init) }

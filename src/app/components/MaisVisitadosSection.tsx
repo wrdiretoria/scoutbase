@@ -1,5 +1,4 @@
 import { createAdminClient } from '@/lib/supabase'
-import { fetchOvrMapByUuid } from '@/lib/ovr'
 import { formatNome } from '@/lib/formatNome'
 import LoadMoreCardsRow from './LoadMoreCardsRow'
 import type { MaisCard } from '@/app/api/landing/mais/route'
@@ -12,10 +11,9 @@ const LIMIT = 8
 export default async function MaisVisitadosSection() {
   const admin = createAdminClient()
 
-  const [visitasRes, profilesRes, ovrByUuid] = await Promise.all([
+  const [visitasRes, profilesRes] = await Promise.all([
     admin.from('visitas').select('atleta_id'),
     admin.from('profiles').select('id, nome, athlete_id, avatar_url, fotos, criado_em').like('athlete_id', 'MC-%').order('criado_em', { ascending: false }),
-    fetchOvrMapByUuid(admin),
   ])
 
   const countMap = new Map<string, number>()
@@ -53,7 +51,7 @@ export default async function MaisVisitadosSection() {
       posicao: null,
       athlete_id: p.athlete_id,
       foto: fotos[0] ?? p.avatar_url ?? null,
-      ovr: ovrByUuid.get(p.id) ?? null,
+      ovr: null,
       categoria: null,
     }]
   })

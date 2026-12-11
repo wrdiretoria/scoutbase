@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase'
-import { atributosDaAvaliacao } from '@/lib/escala'
 import { categoriaDoAtleta } from '@/lib/categoria'
 
 export const dynamic = 'force-dynamic'
@@ -15,17 +14,9 @@ export async function GET(req: NextRequest) {
   try {
     const admin = createAdminClient()
 
-    const [userRes, profileRes, avRes, viewsRes] = await Promise.all([
+    const [userRes, profileRes, viewsRes] = await Promise.all([
       admin.auth.admin.getUserById(id),
       admin.from('profiles').select('data_nascimento').eq('id', id).single(),
-      admin
-        .from('avaliacoes')
-        .select('velocidade, tecnica, finalizacao, forca, visao_jogo, posicionamento')
-        .eq('aluno_id', id)
-        .not('scout_score', 'is', null)
-        .order('created_at', { ascending: false })
-        .limit(1)
-        .single(),
       admin.from('visitas').select('*', { count: 'exact', head: true }).eq('atleta_id', id),
     ])
 
@@ -33,9 +24,8 @@ export async function GET(req: NextRequest) {
     const posicao     = meta?.posicao ?? null
     const nacionalidade = meta?.pais ?? meta?.nacionalidade ?? null
     const dataNasc = (profileRes.data?.data_nascimento as string | null) ?? null
-    const av       = avRes.data
 
-    const atributos = atributosDaAvaliacao(av)
+    const atributos = null
 
     return NextResponse.json({
       posicao,

@@ -10,6 +10,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServerClient, createAdminClient } from '@/lib/supabase'
 import { sendEmail, emailScoutFavoritou } from '@/lib/email'
+import { favoriteIds, isFavoriteId } from '@/lib/scout-favorites'
 
 // ── GET ── lista os favoritos do scout atual ──────────────────────────────────
 export async function GET() {
@@ -18,8 +19,12 @@ export async function GET() {
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return NextResponse.json({ favoritos: [], autenticado: false })
 
-    const favoritos = (user.user_metadata?.favoritos as string[] | null) ?? []
-    return NextResponse.json({ favoritos, autenticado: true })
+    const ids = favoriteIds(user.user_metadata?.favoritos)
+    if (!ids.length) return NextResponse.json({ favoritos: [], autenticado: true }, { headers: { 'Cache-Control': 'private, no-store' } })
+    const { data, error } = await createAdminClient().from('profiles').select('id').in('id', ids)
+    if (error) throw error
+    const existing = new Set((data ?? []).map(p => p.id))
+    return NextResponse.json({ favoritos: ids.filter(id => existing.has(id)), autenticado: true }, { headers: { 'Cache-Control': 'private, no-store' } })
   } catch {
     return NextResponse.json({ error: 'Falha ao carregar favoritos' }, { status: 500 })
   }
@@ -32,10 +37,27 @@ export async function POST(req: NextRequest) {
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return NextResponse.json({ error: 'Não autenticado' }, { status: 401 })
 
-    const { atletaId, favoritado } = await req.json() as { atletaId?: string; favoritado?: boolean }
-    if (!atletaId) return NextResponse.json({ error: 'atletaId obrigatório' }, { status: 400 })
+    const body = await req.json().catch(() => null)
+    const rawId = body?.atletaId
+    const favoritado = body?.favoritado
+    if (!isFavoriteId(rawId) || (favoritado !== undefined && typeof favoritado !== 'boolean')) {
+      return NextResponse.json({ error: 'Informe um ID de atleta válido.' }, { status: 400 })
+    }
+    const atletaId = rawId.toLowerCase()
 
-    const favoritos: string[] = (user.user_metadata?.favoritos as string[] | null) ?? []
+    const admin = createAdminClient()
+    const { data: profile, error: profileError } = await admin.from('profiles').select('id').eq('id', atletaId).maybeSingle()
+    if (profileError) return NextResponse.json({ error: 'Não foi possível conferir o atleta.' }, { status: 503 })
+    if (!profile) return NextResponse.json({ error: 'Atleta não encontrado.' }, { status: 404 })
+    const { data: target, error: targetError } = await admin.auth.admin.getUserById(atletaId)
+    if (targetError) return NextResponse.json({ error: 'Não foi possível conferir o atleta.' }, { status: 503 })
+    if (!target.user || target.user.user_metadata?.tipo !== 'atleta') return NextResponse.json({ error: 'Este perfil não é de atleta.' }, { status: 404 })
+
+    const stored = favoriteIds(user.user_metadata?.favoritos)
+    const valid = stored.length ? await admin.from('profiles').select('id').in('id', stored) : { data: [], error: null }
+    if (valid.error) return NextResponse.json({ error: 'Falha ao carregar favoritos.' }, { status: 503 })
+    const existing = new Set((valid.data ?? []).map(p => p.id))
+    const favoritos = stored.filter(id => existing.has(id))
     const jaFavoritado = favoritos.includes(atletaId)
 
     if (favoritado === jaFavoritado) return NextResponse.json({ ok: true, favoritado, totalFavs: favoritos.length })
@@ -43,8 +65,6 @@ export async function POST(req: NextRequest) {
     const novosFavoritos = jaFavoritado
       ? favoritos.filter(id => id !== atletaId)
       : [...favoritos, atletaId]
-
-    const admin = createAdminClient()
 
     // 1. Salva favoritos do scout
     const { error } = await admin.auth.admin.updateUserById(user.id, {
@@ -55,7 +75,7 @@ export async function POST(req: NextRequest) {
 
     // 2. Atualiza favorito_count no user_metadata do atleta (social proof)
     try {
-      const { data: { user: atletaUser } } = await admin.auth.admin.getUserById(atletaId)
+      const atletaUser = target.user
       if (atletaUser) {
         const atual = (atletaUser.user_metadata?.favorito_count as number | null) ?? 0
         const novo  = Math.max(0, jaFavoritado ? atual - 1 : atual + 1)
@@ -68,7 +88,7 @@ export async function POST(req: NextRequest) {
     // 3. Email para o atleta quando é favoritado (apenas ao adicionar, não ao remover)
     if (!jaFavoritado) {
       try {
-        const { data: { user: atletaUser } } = await admin.auth.admin.getUserById(atletaId)
+        const atletaUser = target.user
         if (atletaUser?.email) {
           const atletaMeta = atletaUser.user_metadata as { nome?: string }
           const scoutMeta  = user.user_metadata as { nome?: string }

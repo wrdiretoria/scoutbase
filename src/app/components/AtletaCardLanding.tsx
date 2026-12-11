@@ -234,16 +234,6 @@ export default function AtletaCardLanding({
               👁 {formatViews(resolvedViews)}
             </span>
           )}
-          <div style={{
-            display: 'flex', alignItems: 'center', gap: '3px',
-            padding: '3px 6px', borderRadius: '20px', whiteSpace: 'nowrap',
-            background: `${tier.color}18`, border: `1px solid ${tier.color}35`,
-          }}>
-            <span style={{ fontSize: '7px', fontWeight: 700, color: 'rgba(255,255,255,0.40)', letterSpacing: '0.10em' }}>OVR</span>
-            <span style={{ fontSize: '13px', fontWeight: 900, color: tier.color, lineHeight: 1 }}>
-              {ovr ?? '—'}
-            </span>
-          </div>
         </div>
       </div>
 

@@ -152,7 +152,7 @@ function CompartilharContent() {
       nome,
       pos:           posAbrev(posicao),
       posicao,
-      ovr:           realOvr,
+      ovr:           null,
       hasEvaluation,
       categoria:     dataNasc ? calcularCategoria(dataNasc) : null,
       fotoUrl:       avatarDataUrl || avatarUrl || null,
@@ -171,7 +171,7 @@ function CompartilharContent() {
     setShareStatus('sharing')
     setShareErr(null)
     const link = `${window.location.origin}/jogador/${uid}`
-    const text = `⚽ ${nome}${ovr ? ` · OVR ${ovr}` : ''}${posicao ? ` · ${posicao}` : ''}${cidade ? ` · ${cidade}` : ''}\nVeja meu card no MeuCraque.com 👇`
+    const text = `⚽ ${nome}${posicao ? ` · ${posicao}` : ''}${cidade ? ` · ${cidade}` : ''}\nVeja meu card no MeuCraque.com 👇`
     try {
       if (navigator.share) {
         await navigator.share({ title: `${nome} · Meu Craque`, text, url: link })

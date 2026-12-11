@@ -1,7 +1,6 @@
+import { redactPublicEvaluation } from '@/lib/public-evaluation-data'
 import { unstable_cache } from 'next/cache'
-import { atributosDaAvaliacao } from '@/lib/escala'
 import { createAdminClient } from '@/lib/supabase'
-import { fetchOvrMapByUuid } from '@/lib/ovr'
 
 
 // ── Tipos exportados (usados pelo componente LiveFeed) ─────────────────────────
@@ -33,12 +32,11 @@ async function readPublicActivity(cursor:string|null,limit:number,days:number|nu
   try {
 
     // ── 0. OVR composto real (perfil + avaliação) keyed por UUID ────────────
-    const ovrByUuid = await fetchOvrMapByUuid(admin)
 
     // ── 1. Avaliações (fonte principal dos eventos) ───────────────────────────
     let avsQ = admin
       .from('avaliacoes')
-      .select('id, aluno_id, professor_id, scout_score, velocidade, forca, finalizacao, visao_jogo, posicionamento, tecnica, created_at')
+      .select('id, aluno_id, professor_id, created_at')
       .not('scout_score', 'is', null)
       .order('created_at', { ascending: false })
       .limit(fetchN)
@@ -105,7 +103,7 @@ async function readPublicActivity(cursor:string|null,limit:number,days:number|nu
         nome:          (p.nome as string | null) ?? 'Atleta',
         posicao:       '',
         cidade:        '',
-        ovr:           ovrByUuid.get(p.id as string) ?? null,
+        ovr:           null,
         atributos:     null,
         treinadorNome: null,
         fotos:         fotosArr.length > 0 ? fotosArr : (avatarUrl ? [avatarUrl] : []),
@@ -127,8 +125,8 @@ async function readPublicActivity(cursor:string|null,limit:number,days:number|nu
         nome:          atleta?.nome  ?? 'Atleta',
         posicao:       '',
         cidade:        '',
-        ovr:           ovrByUuid.get(av.aluno_id as string) ?? null,
-        atributos:     atributosDaAvaliacao(av),
+        ovr:           null,
+        atributos:     null,
         treinadorNome: treinador?.nome ?? null,
         fotos:         atleta?.fotos  ?? [],
         ts:            av.created_at  as string,
@@ -146,7 +144,7 @@ async function readPublicActivity(cursor:string|null,limit:number,days:number|nu
   const visible = days === null ? valid : valid.filter((event,index) => valid.findIndex(other=>other.atletaId===event.atletaId)===index)
   return {events:visible.slice(0,limit),hasMore:visible.length>limit,unavailable:false}
 }
-const cachedActivity=unstable_cache(readPublicActivity,['public-activity-v3'],{revalidate:60})
+const cachedActivity=unstable_cache(readPublicActivity,['public-activity-private-scores-v4'],{revalidate:60})
 export async function getPublicActivity({cursor=null,limit=8,days=30}:{cursor?:string|null;limit?:number;days?:number|null}={}) {
-  return cachedActivity(cursor,Math.min(Math.max(Math.floor(limit)||8,1),30),days)
+  return redactPublicEvaluation(await cachedActivity(cursor,Math.min(Math.max(Math.floor(limit)||8,1),30),days))
 }

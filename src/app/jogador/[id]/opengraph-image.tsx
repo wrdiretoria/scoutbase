@@ -6,7 +6,6 @@
 
 import { ImageResponse } from 'next/og'
 import { createAdminClient } from '@/lib/supabase'
-import { fetchOvrSingle } from '@/lib/ovr'
 import { categoriaDoAtleta } from '@/lib/categoria'
 
 export const runtime = 'nodejs'
@@ -63,7 +62,6 @@ export default async function Image({ params }: { params: Promise<{ id: string }
   const categoria = dataNasc ? categoriaDoAtleta(dataNasc) : null
   const pos       = posAbrev(posicao)
   const initials  = getInitials(nome)
-  const ovr       = athleteId ? await fetchOvrSingle(admin, athleteId) : null
   const mcId      = athleteId ? athleteId.replace('MC-', '') : null
 
   return new ImageResponse(
@@ -102,28 +100,6 @@ export default async function Image({ params }: { params: Promise<{ id: string }
         margin: '0 20px',
         boxShadow: '0 0 80px rgba(34,197,94,0.12)',
       }}>
-        {/* OVR badge */}
-        <div style={{
-          display: 'flex', flexDirection: 'column', alignItems: 'center',
-          marginBottom: 28,
-        }}>
-          <div style={{
-            fontSize: 96, fontWeight: 900, lineHeight: 1,
-            color: ovr ? '#22c55e' : 'rgba(255,255,255,0.2)',
-            textShadow: ovr ? '0 0 60px rgba(34,197,94,0.6)' : 'none',
-            display: 'flex',
-          }}>
-            {ovr ?? '—'}
-          </div>
-          <div style={{
-            fontSize: 14, fontWeight: 700, letterSpacing: '0.18em',
-            color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase',
-            display: 'flex', marginTop: 4,
-          }}>
-            OVERALL
-          </div>
-        </div>
-
         {/* Avatar */}
         <div style={{
           width: 100, height: 100, borderRadius: '50%',

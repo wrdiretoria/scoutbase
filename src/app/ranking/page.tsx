@@ -8,7 +8,6 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { createAdminClient } from '@/lib/supabase'
 import { listAllUsers } from '@/lib/auth'
-import { fetchOvrMap } from '@/lib/ovr'
 import { getBoostedProfileIds } from '@/lib/boosts'
 import RankingFiltros from './RankingFiltros'
 import { categoriaDoAtleta } from '@/lib/categoria'
@@ -143,12 +142,11 @@ export default async function RankingPage({ searchParams }: Props) {
 
   // 3. Busca perfis + OVR real em paralelo
   const ids = atletas.map(u => u.id)
-  const [profilesRes, ovrMap, boostedIds] = await Promise.all([
+  const [profilesRes, boostedIds] = await Promise.all([
     admin
       .from('profiles')
       .select('id, nome, athlete_id, data_nascimento, bio, altura, peso, clube_atual, avatar_url, criado_em')
       .in('id', ids),
-    fetchOvrMap(admin),
     getBoostedProfileIds(admin),
   ])
   const agora = new Date()
@@ -192,9 +190,6 @@ export default async function RankingPage({ searchParams }: Props) {
       const nome      = (profile?.nome as string | null) ?? meta.nome ?? 'Atleta'
       const dataNasc  = (profile?.data_nascimento as string | null) ?? null
       const athleteId = (profile?.athlete_id as string | null) ?? null
-      const ovr       = athleteId ? (ovrMap.get(athleteId) ?? null) : null
-      if (!buscaLower && aba === 'ranking' && ovr === null) return null   // ranking por OVR: só avaliados
-      if (!buscaLower && modoNovos && ovr !== null) return null            // Novos Craques: só quem aguarda avaliação
       const visitas = visitasMap.get(u.id) ?? 0
       if (!buscaLower && modoSemana && visitas === 0) return null          // Top da Semana: só quem foi visitado
       const criadoEm  = (profilesComCriacao.find(p => p.id === u.id) as { criado_em?: string | null } | undefined)?.criado_em ?? u.created_at ?? null
@@ -206,7 +201,7 @@ export default async function RankingPage({ searchParams }: Props) {
         bairro:    meta.bairro  ?? '',
         estado:    meta.estado  ?? '',
         pais:      meta.pais    ?? 'Brasil',
-        dataNasc,  ovr,
+        dataNasc, ovr: null,
         categoria: dataNasc ? categoriaDoAtleta(dataNasc) : null,
         initials:  getInitials(nome),
         pos:       posAbrev(meta.posicao ?? ''),
@@ -220,10 +215,10 @@ export default async function RankingPage({ searchParams }: Props) {
     .filter((a): a is RankingItem => a !== null)
     .sort((a, b) => {
       if (modoNovos)     return (b.criadoEm ?? '').localeCompare(a.criadoEm ?? '')
-      if (modoVisitados || modoSemana) return (b.visitas - a.visitas) || ((b.ovr ?? 0) - (a.ovr ?? 0))
+      if (modoVisitados || modoSemana) return (b.visitas - a.visitas) || (b.criadoEm ?? '').localeCompare(a.criadoEm ?? '')
       if (a.boosted && !b.boosted) return -1
       if (!a.boosted && b.boosted) return 1
-      return (b.ovr ?? 0) - (a.ovr ?? 0)
+      return (b.criadoEm ?? '').localeCompare(a.criadoEm ?? '') || a.id.localeCompare(b.id)
     })
 
   // 5. Aplica filtros
@@ -481,30 +476,6 @@ export default async function RankingPage({ searchParams }: Props) {
                     {(modoSemana || modoVisitados) && <span style={{ color: 'rgba(251,191,36,0.85)', fontWeight: 700 }}>{` · 👁 ${atleta.visitas}${modoSemana ? ' na semana' : ''}`}</span>}
                   </p>
                 </div>
-
-                {/* OVR — ou selo "Aguardando avaliação" para quem ainda não foi avaliado.
-                    (categoria já aparece na linha de baixo — sem selo duplicado, sobra espaço no celular) */}
-                {atleta.ovr === null ? (
-                  <span style={{
-                    padding: '4px 6px', borderRadius: '8px', fontSize: '9px', fontWeight: 800, lineHeight: 1.25,
-                    background: 'rgba(251,191,36,0.1)', color: '#fbbf24',
-                    border: '1px solid rgba(251,191,36,0.3)', flexShrink: 0, textAlign: 'center', width: '62px',
-                  }}>
-                    ⏳ Aguardando<br />avaliação
-                  </span>
-                ) : (
-                  <div style={{
-                    display: 'flex', flexDirection: 'column', alignItems: 'center',
-                    flexShrink: 0, minWidth: '40px',
-                  }}>
-                    <span style={{ fontSize: '18px', fontWeight: 900, color: 'var(--mc-text)', lineHeight: 1 }}>
-                      {atleta.ovr}
-                    </span>
-                    <span style={{ fontSize: '8px', color: 'rgba(255,255,255,0.28)', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
-                      OVR
-                    </span>
-                  </div>
-                )}
 
                 {/* Seta */}
                 <div style={{ color: 'rgba(255,255,255,0.2)', fontSize: '16px', flexShrink: 0 }}>›</div>

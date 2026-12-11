@@ -1,3 +1,4 @@
+import { redactPublicEvaluation } from '@/lib/public-evaluation-data'
 import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase'
 
@@ -26,7 +27,7 @@ export async function GET() {
       .limit(40)
 
     if (!profiles || profiles.length === 0) {
-      return NextResponse.json({ items: [] }, { headers: { 'Cache-Control': 'no-store' } })
+      return publicJson({ items: [] }, { headers: { 'Cache-Control': 'no-store' } })
     }
 
     // Filtra só quem tem fotos de fato
@@ -36,7 +37,7 @@ export async function GET() {
     })
 
     if (comFotos.length === 0) {
-      return NextResponse.json({ items: [] }, { headers: { 'Cache-Control': 'no-store' } })
+      return publicJson({ items: [] }, { headers: { 'Cache-Control': 'no-store' } })
     }
 
     // Última avaliação de cada atleta (scout_score)
@@ -83,9 +84,11 @@ export async function GET() {
       }
     })
 
-    return NextResponse.json({ items }, { headers: { 'Cache-Control': 'no-store' } })
+    return publicJson({ items }, { headers: { 'Cache-Control': 'no-store' } })
   } catch (err) {
     console.error('[landing/fotos]', err)
-    return NextResponse.json({ items: [] })
+    return publicJson({ items: [] })
   }
 }
+
+function publicJson(data: unknown, init?: ResponseInit) { return NextResponse.json(redactPublicEvaluation(data), init) }

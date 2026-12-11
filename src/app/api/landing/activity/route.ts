@@ -1,3 +1,4 @@
+import { redactPublicEvaluation } from '@/lib/public-evaluation-data'
 import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase'
 
@@ -60,10 +61,12 @@ export async function GET() {
     // Ordena por data decrescente
     items.sort((a, b) => new Date(b.ts).getTime() - new Date(a.ts).getTime())
 
-    return NextResponse.json({ items }, {
+    return publicJson({ items }, {
       headers: { 'Cache-Control': 'no-store' },
     })
   } catch {
-    return NextResponse.json({ items: [] })
+    return publicJson({ items: [] })
   }
 }
+
+function publicJson(data: unknown, init?: ResponseInit) { return NextResponse.json(redactPublicEvaluation(data), init) }
