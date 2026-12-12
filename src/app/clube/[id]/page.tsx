@@ -6,7 +6,7 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { createAdminClient } from '@/lib/supabase'
-import CandidatarButton from '@/components/CandidatarButton'
+import PublicOpportunities from '@/components/PublicOpportunities'
 import styles from '../institution.module.css'
 
 function isUuid(s: string) {
@@ -66,6 +66,11 @@ export default async function ClubePage({ params }: Props) {
   if (institution) {
     const independent = institution.cnpj === null
     const verified = institution.verification_status === 'verified'
+    const { data: opportunities, error: opportunitiesError } = verified
+      ? await admin.from('opportunities').select('id, title, position, category, city, description, created_at')
+        .eq('club_id', id).eq('status', 'open').order('created_at', { ascending: false })
+      : { data: [], error: null }
+    if (opportunitiesError) throw new Error('Não foi possível carregar as vagas da instituição.')
     return (
       <main className={styles.page}>
         <div className={styles.shell}>
@@ -80,6 +85,7 @@ export default async function ClubePage({ params }: Props) {
             {verified && <span className={styles.status}>Instituição verificada</span>}
           </section>
           {verified && <p>Cadastro institucional conferido pelo MeuCraque.</p>}
+          <PublicOpportunities opportunities={opportunities ?? []} />
           <Link href="/clube/cadastro">Cadastrar meu clube ou escolinha</Link>
         </div>
       </main>
@@ -151,41 +157,7 @@ export default async function ClubePage({ params }: Props) {
           </div>
         </div>
 
-        {/* Vagas abertas */}
-        <p style={{ margin: '0 0 12px', fontSize: '10px', fontWeight: 700, color: 'rgba(255,255,255,0.35)', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
-          💼 Vagas abertas
-        </p>
-
-        {(vagas ?? []).length === 0 ? (
-          <div style={{
-            padding: '24px', borderRadius: '16px', textAlign: 'center',
-            background: 'var(--mc-surface)', border: '1px solid rgba(255,255,255,0.07)',
-          }}>
-            <p style={{ margin: 0, fontSize: '13px', color: 'rgba(255,255,255,0.35)' }}>
-              Nenhuma vaga aberta no momento.
-            </p>
-          </div>
-        ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-            {(vagas ?? []).map(v => (
-              <div key={v.id} style={{
-                background: 'var(--mc-surface)', border: '1px solid rgba(255,255,255,0.07)',
-                borderRadius: '16px', padding: '16px',
-              }}>
-                <p style={{ margin: '0 0 4px', fontSize: '15px', fontWeight: 800, color: 'white' }}>{v.title}</p>
-                <p style={{ margin: '0 0 8px', fontSize: '12px', color: 'rgba(255,255,255,0.45)' }}>
-                  {[v.position, v.category, v.city].filter(Boolean).join(' · ') || 'Sem detalhes adicionais'}
-                </p>
-                {v.description && (
-                  <p style={{ margin: '0 0 12px', fontSize: '13px', color: 'rgba(255,255,255,0.6)', lineHeight: 1.6 }}>
-                    {v.description}
-                  </p>
-                )}
-                <CandidatarButton opportunityId={v.id} />
-              </div>
-            ))}
-          </div>
-        )}
+        <PublicOpportunities opportunities={vagas ?? []} />
 
       </div>
     </main>
