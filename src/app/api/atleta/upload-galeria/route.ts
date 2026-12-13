@@ -68,5 +68,10 @@ export async function POST(req: NextRequest) {
   const { data: saved, error: saveError } = await admin.from('profiles').update({ fotos: novas }).eq('id', user.id).select('id').maybeSingle()
   if (saveError || !saved) return NextResponse.json({ error: 'A imagem foi enviada, mas não foi possível adicioná-la ao perfil. Tente novamente.' }, { status: 503 })
 
+  try {
+    const { error: activityError } = await admin.from('feed_posts').insert({ author_id: user.id, author_type: 'atleta', type: 'update', body: 'Adicionou uma nova foto ao perfil.' })
+    if (activityError) console.error('[upload-galeria] activity', activityError.code)
+  } catch { /* Status não pode derrubar o envio da foto. */ }
+
   return NextResponse.json({ ok: true, url: urlComCache })
 }

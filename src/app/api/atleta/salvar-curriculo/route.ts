@@ -59,6 +59,11 @@ export async function POST(req: Request) {
       )
     }
 
+    try {
+      const { error: activityError } = await admin.from('feed_posts').insert({ author_id: userId, author_type: 'atleta', type: 'update', body: 'Atualizou o perfil de atleta.' })
+      if (activityError) console.error('[atleta/salvar-curriculo] activity', activityError.code)
+    } catch { /* Status não pode derrubar o salvamento do perfil. */ }
+
     return NextResponse.json({ ok: true })
   } catch (err) {
     console.error('[atleta/salvar-curriculo] unexpected', err)
