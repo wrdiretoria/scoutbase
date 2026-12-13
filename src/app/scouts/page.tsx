@@ -1,3 +1,4 @@
+import CommunityTotal from '@/components/CommunityTotal'
 /**
  * /scouts — Lista pública de scouts cadastrados na plataforma
  * Server Component — busca via admin client (bypass RLS)
@@ -62,17 +63,18 @@ export default async function ScoutsPage() {
           <h1 style={{ margin: '0 0 4px', fontSize: '28px', fontWeight: 900, letterSpacing: '-0.02em' }}>
             Scouts na plataforma
           </h1>
-          <p style={{ margin: 0, fontSize: '14px', color: 'rgba(255,255,255,0.4)' }}>
+          {scouts.length > 0 && <p style={{ margin: 0, fontSize: '14px', color: 'rgba(255,255,255,0.4)' }}>
             {scouts.length} scout{scouts.length !== 1 ? 's' : ''} cadastrado{scouts.length !== 1 ? 's' : ''}
-          </p>
+          </p>}
+          <CommunityTotal/>
         </div>
 
         {/* Lista */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
           {scouts.length === 0 && (
-            <div style={{ textAlign: 'center', padding: '60px 0', color: 'rgba(255,255,255,0.25)' }}>
+            <div style={{ textAlign: 'center', padding: '60px 0', color: 'var(--mc-muted)' }}>
               <p style={{ fontSize: '32px', margin: '0 0 8px' }}>🔍</p>
-              <p style={{ margin: 0, fontSize: '14px' }}>Nenhum scout cadastrado ainda.</p>
+              <p style={{ margin: 0, fontSize: '14px' }}>Seja um dos primeiros scouts da comunidade.</p>
             </div>
           )}
 
@@ -123,7 +125,7 @@ export default async function ScoutsPage() {
             Você é scout?
           </p>
           <p style={{ margin: '0 0 18px', fontSize: '13px', color: 'rgba(255,255,255,0.4)' }}>
-            Cadastre-se e descubra os melhores talentos do país.
+            Crie sua conta gratuita para buscar perfis e organizar seus favoritos.
           </p>
           <Link href="/scout/cadastro" style={{
             display: 'inline-block', padding: '13px 32px', borderRadius: '14px',

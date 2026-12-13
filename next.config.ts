@@ -17,6 +17,7 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      { source: '/instituicao/cadastro', destination: '/clube/cadastro', permanent: true },
       { source: '/atleta/carta', destination: '/atleta/perfil', permanent: false },
       { source: '/atleta/promover', destination: '/atleta/perfil', permanent: false },
     ]

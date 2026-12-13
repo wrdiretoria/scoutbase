@@ -7,7 +7,8 @@ import { profileIdCandidates } from '@/lib/profile-id'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { createAdminClient } from '@/lib/supabase'
-import { listAllUsers } from '@/lib/auth'
+import { getPublicAthletes } from '@/lib/public-athletes'
+import CommunityTotal from '@/components/CommunityTotal'
 import { getBoostedProfileIds } from '@/lib/boosts'
 import RankingFiltros from './RankingFiltros'
 import { categoriaDoAtleta } from '@/lib/categoria'
@@ -134,11 +135,11 @@ export default async function RankingPage({ searchParams }: Props) {
   }
 
   // 1. Busca todos os usuários auth
-  const users = await listAllUsers(admin).catch(() => null)
+  const users = await getPublicAthletes().catch(() => null)
   if (!users) notFound()
 
   // 2. Filtra atletas
-  const atletas = users.filter(u => u.user_metadata?.tipo === 'atleta')
+  const atletas = users
 
   // 3. Busca perfis + OVR real em paralelo
   const ids = atletas.map(u => u.id)
@@ -298,11 +299,12 @@ export default async function RankingPage({ searchParams }: Props) {
           <p style={{ margin: '0 0 4px', fontSize: '11px', fontWeight: 700, color: 'var(--mc-text)', letterSpacing: '0.12em', textTransform: 'uppercase' }}>
             {modoVisitados ? '👁 Mais Visitados' : modoSemana ? '🔥 Visitas nos últimos 7 dias' : modoNovos ? '⏳ Aguardando avaliação' : '🏆 Ranking Oficial'}
           </p>
+          <CommunityTotal count={atletas.length}/>
           <h1 style={{ margin: '0 0 4px', fontSize: '28px', fontWeight: 900, letterSpacing: '-0.02em' }}>
             Explorar atletas
           </h1>
           <p style={{ margin: 0, fontSize: '14px', color: 'var(--mc-muted)' }}>
-            {titulo} · {filtered.length} atleta{filtered.length !== 1 ? 's' : ''}
+            {titulo} · {filtered.length} resultado{filtered.length !== 1 ? 's' : ''}
             {buscaFiltro     ? ` · "${buscaFiltro}"`   : ''}
             {categoriaLabel ? ` · ${categoriaLabel}` : ''}
             {posicaoFiltro   ? ` · ${posicaoFiltro}`   : ''}

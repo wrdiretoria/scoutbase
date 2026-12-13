@@ -27,7 +27,7 @@ export default function FeedStories({ user, compact = false }: { user: CurrentUs
   const resumed = useRef(false)
   const load = useCallback(async () => {
     try {
-      const response = await fetch('/api/stories', { cache: 'no-store' })
+      const response = await fetch('/api/stories', { cache: 'no-store', signal: AbortSignal.timeout(8000) })
       const body = await response.json()
       if (!response.ok) throw new Error(body.error || 'Não foi possível carregar.')
       const active = (body.stories as FeedStory[]).filter(s => Date.parse(s.expiresAt) > Date.now())
@@ -183,9 +183,9 @@ export default function FeedStories({ user, compact = false }: { user: CurrentUs
           {group[0].avatarUrl ? <img src={group[0].avatarUrl} alt="" /> : <span>{initials(group[0].authorName)}</span>}
         </span><span className={styles.name}>{group[0].authorId === user?.id ? 'Você' : group[0].authorName.split(' ')[0]}</span>
       </button>)}
-      {!groups.length && <p className={styles.hint}>{loading ? 'Carregando atualizações…' : user ? 'Compartilhe seu futebol. As atualizações ficam disponíveis por 24 horas.' : 'Nenhuma atualização recente.'}</p>}
+      {!groups.length && <p className={styles.hint}>{loading ? 'Carregando atualizações…' : user ? 'Compartilhe seu futebol. As atualizações ficam disponíveis por 24 horas.' : 'As primeiras novidades da comunidade estão a caminho.'}</p>}
     </div>
-    {error && user && !mode && <p className={styles.error} role="alert">{error} <button onClick={() => { setError(''); void load() }}>Tentar novamente</button></p>}
+    {error && !mode && <p className={styles.error} role="alert">{error} <button onClick={() => { setError(''); void load() }}>Tentar novamente</button></p>}
     <dialog ref={dialog} className={styles.dialog} aria-label={mode === 'publish' ? 'Publicar atualização' : 'Visualizar atualização'}
       onCancel={event => { if (busy) event.preventDefault(); else close() }}>
       <div className={styles.dialogBody}>

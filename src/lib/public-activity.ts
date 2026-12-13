@@ -146,5 +146,13 @@ async function readPublicActivity(cursor:string|null,limit:number,days:number|nu
 }
 const cachedActivity=unstable_cache(readPublicActivity,['public-activity-private-scores-v4'],{revalidate:60})
 export async function getPublicActivity({cursor=null,limit=8,days=30}:{cursor?:string|null;limit?:number;days?:number|null}={}) {
-  return redactPublicEvaluation(await cachedActivity(cursor,Math.min(Math.max(Math.floor(limit)||8,1),30),days))
+  let timer: ReturnType<typeof setTimeout> | undefined
+  try {
+    const result = await Promise.race([
+      cachedActivity(cursor,Math.min(Math.max(Math.floor(limit)||8,1),30),days),
+      new Promise<never>((_,reject) => { timer=setTimeout(()=>reject(new Error('Activity timeout')),8000) }),
+    ])
+    return redactPublicEvaluation(result)
+  } catch { return {events:[] as FeedEvent[],hasMore:false,unavailable:true} }
+  finally { if(timer) clearTimeout(timer) }
 }

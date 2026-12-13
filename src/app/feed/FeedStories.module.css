@@ -51,4 +51,5 @@
 .section[data-compact] .ring.trainer { border-color:#ffc857; }
 .section[data-compact] .ring.institution { border-color:#69b8ff; }
 .section[data-compact] .ring.seen { border-color:#657686; }
-.section[data-compact] .hint { display:none; }
+.section[data-compact] .row { flex-wrap:wrap; }
+.section[data-compact] .hint { display:block; flex-basis:100%; max-width:100%; }

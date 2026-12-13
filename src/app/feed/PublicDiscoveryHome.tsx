@@ -1,3 +1,5 @@
+import CommunityTotal from '@/components/CommunityTotal'
+import { demoSquad } from '@/lib/demo-seed'
 import Link from 'next/link'
 import PublicActivityFeed from './PublicActivityFeed'
 import FeedStories from './FeedStories'
@@ -22,6 +24,7 @@ export default function PublicDiscoveryHome(){
       </nav></aside>
       <div className={styles.center}>
         <PwaInstallBanner/>
+        <section aria-label="Demonstração com perfis fictícios" className={styles.railCard} style={{marginBottom:16}}><strong style={{color:'var(--mc-accent)',fontSize:12}}>DEMONSTRAÇÃO · PERFIS FICTÍCIOS</strong><h2 style={{fontSize:20,margin:'6px 0'}}>Veja como seu perfil pode ficar</h2><p style={{margin:'6px 0'}}>Explore exemplos de currículo e lances organizados. Estes perfis não são membros reais.</p><div style={{display:'flex',flexWrap:'wrap',gap:12}}>{demoSquad.slice(0,3).map(profile=><Link key={profile.id} href={'/demo/perfil/'+profile.id}>{profile.name} · {profile.position}</Link>)}</div><Link href="/demo?view=onze" className={styles.railCta}>Explorar demonstração →</Link><CommunityTotal/></section>
         <OpportunitySpotlight mediaHref="/cadastro" trainer={false} athlete={false} guest/>
         <div className={`${styles.storyBand} ${styles.publicStoryBand}`}><div className={styles.publicStoryArea}><FeedStories compact user={null}/></div><nav className={styles.quickCircles} aria-label="Descobrir na comunidade"><Link href="/ranking"><span><CommunityIcon name="user" size={27}/></span>Atletas</Link><Link href="/treinadores"><span><CommunityIcon name="trophy" size={27}/></span>Treinadores</Link><Link href="/scouts"><span><CommunityIcon name="scout" size={27}/></span>Scouts</Link><Link href="/vagas"><span><CommunityIcon name="club" size={27}/></span>Oportunidades</Link></nav></div>
         <DiscoveryShelves/>

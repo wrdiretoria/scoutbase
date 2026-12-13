@@ -1,3 +1,4 @@
+import CommunityTotal from '@/components/CommunityTotal'
 /**
  * /vagas — mural público de vagas abertas (atletas navegam sem precisar
  * estar logados; candidatar-se exige login).
@@ -35,7 +36,7 @@ export default async function VagasPage({ searchParams }: Props) {
     const status: Record<string, string> = { pending: 'Enviada', viewed: 'Visualizada', accepted: 'Aceita', rejected: 'Não selecionada' }
     return (
       <main className="mc-screen" style={{ maxWidth: 600, margin: '0 auto', padding: '24px 20px 64px', color: '#f0f6f1' }}>
-        {cabecalho}
+        {cabecalho}<CommunityTotal/>
         <Link href="/vagas" style={{ color: '#b3f737' }}>← Ver vagas abertas</Link>
         <h1 style={{ fontSize: 30, margin: '16px 0' }}>Minhas candidaturas</h1>
         {error || vagas?.error ? <p>Não foi possível carregar suas candidaturas agora.</p>
@@ -94,8 +95,9 @@ export default async function VagasPage({ searchParams }: Props) {
             background: 'var(--mc-surface)', border: '1px solid rgba(255,255,255,0.07)',
           }}>
             <p style={{ margin: 0, fontSize: '13px', color: 'var(--mc-muted)' }}>
-              {vagasError ? 'Não foi possível carregar as vagas agora.' : filtrando ? 'Nenhuma vaga corresponde aos filtros.' : 'Nenhuma vaga aberta no momento.'}
+              {vagasError ? 'Não foi possível carregar as vagas agora.' : filtrando ? 'Nenhuma vaga corresponde aos filtros.' : 'Acompanhe as próximas oportunidades do futebol.'}
             </p>
+            {!vagasError && !filtrando && <><p>As oportunidades aparecem quando instituições autorizadas as publicam. Você pode preparar seu perfil ou cadastrar sua instituição.</p><div style={{display:'flex',flexWrap:'wrap',gap:16}}><Link href="/atleta/cadastro">Preparar meu perfil</Link><Link href="/clube/cadastro">Cadastrar clube ou escolinha</Link></div></>}
             {!vagasError && filtrando && <Link href="/vagas" style={{ display: 'inline-block', marginTop: 10, color: 'var(--mc-accent)' }}>Limpar filtros</Link>}
           </div>
         ) : (
