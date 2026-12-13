@@ -1,10 +1,9 @@
 import Link from 'next/link'
 import PublicActivityFeed from './PublicActivityFeed'
 import FeedStories from './FeedStories'
-import DiscoveryShelves from './DiscoveryShelves'
+import VitrineInfinita from './VitrineInfinita'
 import CommunityIcon from './CommunityIcon'
 import OpportunitySpotlight from './OpportunitySpotlight'
-import OpportunityShelf from './OpportunityShelf'
 import SuggestionBox from './SuggestionBox'
 import PwaInstallBanner from '@/components/IosPwaPrompt'
 import styles from './LoggedHome.module.css'
@@ -24,8 +23,7 @@ export default function PublicDiscoveryHome(){
       <div className={styles.center}>
         <PwaInstallBanner/>
         <div className={`${styles.storyBand} ${styles.publicStoryBand}`}><div className={styles.publicStoryArea}><FeedStories compact user={null}/></div><nav className={styles.quickCircles} aria-label="Descobrir na comunidade"><Link href="/ranking"><span><CommunityIcon name="user" size={27}/></span>Atletas</Link><Link href="/treinadores"><span><CommunityIcon name="trophy" size={27}/></span>Treinadores</Link><Link href="/scouts"><span><CommunityIcon name="scout" size={27}/></span>Scouts</Link><Link href="/vagas"><span><CommunityIcon name="club" size={27}/></span>Oportunidades</Link></nav></div>
-        <OpportunityShelf/>
-        <DiscoveryShelves/>
+        <VitrineInfinita/>
         <OpportunitySpotlight mediaHref="/cadastro" trainer={false} athlete={false} guest/>
         <h2 style={{fontSize:21}}>Novidades da comunidade</h2>
         <PublicActivityFeed/>
