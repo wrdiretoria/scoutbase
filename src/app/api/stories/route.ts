@@ -2,10 +2,44 @@ import { publicProfileHref } from '@/lib/profile-id'
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient, createServerClient } from '@/lib/supabase'
 import { getNetworkIds } from '@/lib/network'
-import { STORY_LIFETIME_MS, STORY_BUCKET, STORY_MAX_BYTES, STORY_TYPES, matchesStorySignature } from '@/lib/feed-stories'
+import { STORY_LIFETIME_MS, OPPORTUNITY_STORY_LIFETIME_MS, STORY_BUCKET, STORY_MAX_BYTES, STORY_TYPES, matchesStorySignature, opportunityToStory } from '@/lib/feed-stories'
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 const headers = { 'Cache-Control': 'private, no-store' }
+
+async function loadOpportunityStories(admin: ReturnType<typeof createAdminClient>) {
+  const since = new Date(Date.now() - OPPORTUNITY_STORY_LIFETIME_MS).toISOString()
+  const { data: opportunities, error } = await admin.from('opportunities')
+    .select('id,club_id,title,category,city,status,created_at')
+    .eq('status', 'open').gt('created_at', since)
+    .order('created_at', { ascending: false }).limit(50)
+  if (error) { console.error('[stories] opportunities', error.code); return [] }
+  const rows = opportunities ?? []
+  if (!rows.length) return []
+  const clubIds = [...new Set(rows.map(row => row.club_id))]
+  const [profiles, institutions] = await Promise.all([
+    admin.from('profiles').select('id,nome,avatar_url,athlete_id').in('id', clubIds),
+    admin.from('institutional_profiles').select('owner_id,verification_status').in('owner_id', clubIds),
+  ])
+  if (profiles.error || institutions.error) {
+    console.error('[stories] opportunity authors', profiles.error?.code ?? institutions.error?.code)
+    return []
+  }
+  const people = new Map((profiles.data ?? []).map(profile => [profile.id, profile]))
+  const institutionByOwner = new Map((institutions.data ?? []).map(item => [item.owner_id, item.verification_status]))
+  return rows.flatMap(row => {
+    const author = people.get(row.club_id)
+    if (!author?.nome) return []
+    const story = opportunityToStory({
+      id: row.id, clubId: row.club_id, authorName: author.nome, avatarUrl: author.avatar_url,
+      title: row.title, category: row.category, city: row.city, status: row.status,
+      createdAt: row.created_at, institutionStatus: institutionByOwner.get(row.club_id) ?? null,
+      isTrainer: author.athlete_id?.startsWith('TR-') ?? false,
+    })
+    return story ? [story] : []
+  })
+}
+
 export async function GET() {
   try {
     const client = await createServerClient()
@@ -18,6 +52,7 @@ export async function GET() {
       .order('created_at', { ascending: false }).limit(100)
     if (curriculumError) console.error('[stories] curriculum', curriculumError.code)
     const curricula = curriculumPosts ?? []
+    const opportunityStories = await loadOpportunityStories(admin)
     if (!user) {
       // Visitors see only the public athlete directory's recent registrations.
       const since = new Date(Date.now() - STORY_LIFETIME_MS).toISOString()
@@ -30,7 +65,9 @@ export async function GET() {
         isTrainer: profile.athlete_id?.startsWith('TR-') ?? false,
         isInstitution: false,
         authorName: profile.nome.trim().split(/\s+/)[0], avatarUrl: profile.avatar_url,
-        expiresAt: new Date(Date.parse(profile.criado_em) + STORY_LIFETIME_MS).toISOString(),
+        mediaType: 'activity', mediaUrl: '', caption: 'Entrou no MeuCraque',
+        href: publicProfileHref(profile.id, profile.athlete_id), createdAt: profile.criado_em,
+        expiresAt: new Date(Date.parse(profile.criado_em) + STORY_LIFETIME_MS).toISOString(), seen: false,
       }))
       if (curricula.length) {
         const { data: trainers } = await admin.from('profiles').select('id,nome,avatar_url')
@@ -42,10 +79,13 @@ export async function GET() {
             isTrainer: post.author_type === 'treinador',
             isInstitution: post.author_type === 'clube',
             authorName: trainer.nome.trim().split(/\s+/)[0], avatarUrl: trainer.avatar_url,
-            expiresAt: new Date(Date.parse(post.created_at) + STORY_LIFETIME_MS).toISOString() })
+            mediaType: 'activity', mediaUrl: '', caption: post.body,
+            href: post.author_type === 'clube' ? `/clube/${post.author_id}` : post.author_type === 'treinador' ? `/treinador/${post.author_id}` : post.author_type === 'atleta' ? `/jogador/${post.author_id}` : '/feed',
+            createdAt: post.created_at,
+            expiresAt: new Date(Date.parse(post.created_at) + STORY_LIFETIME_MS).toISOString(), seen: false })
         }
       }
-      return NextResponse.json({ stories }, { headers })
+      return NextResponse.json({ stories: [...opportunityStories, ...stories].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)) }, { headers })
     }
     const { data: rows, error } = await admin.from('feed_stories').select('id,author_id,storage_path,media_type,caption,created_at,expires_at')
       .gt('expires_at', new Date().toISOString()).order('created_at', { ascending: false }).limit(100)
@@ -70,7 +110,7 @@ export async function GET() {
       ...(posts.data ?? []).filter(p => !['Atualizou o currículo de treinador.', 'Criou o perfil institucional.', 'Atualizou o perfil institucional.', 'Atualizou a foto de perfil.'].includes(p.body)).map(p => ({ id: `post-${p.id}`, authorId: p.author_id, createdAt: p.created_at, caption: p.body || 'Nova publicação no Feed', href: '/feed' })),
       ...(highlights.data ?? []).map(h => ({ id: `highlight-${h.id}`, authorId: h.profile_id, createdAt: h.created_at, caption: 'Adicionou um novo vídeo', href: `/jogador/${h.profile_id}` })),
     ]
-    const authorIds = [...new Set([...(rows ?? []).map(s => s.author_id), ...activity.map(a => a.authorId)])]
+    const authorIds = [...new Set([...(rows ?? []).map(s => s.author_id), ...activity.map(a => a.authorId), ...opportunityStories.map(s => s.authorId)])]
     if (!authorIds.length) return NextResponse.json({ stories: [] }, { headers })
     const [profiles, views] = await Promise.all([
       admin.from('profiles').select('id,nome,avatar_url,athlete_id').in('id', authorIds),
@@ -100,7 +140,7 @@ export async function GET() {
       return [{ ...item, isInstitution: institutionalIds.has(item.authorId), isTrainer: (author.athlete_id?.startsWith('TR-') ?? false), authorName: author.nome, avatarUrl: author.avatar_url,
         mediaType: 'activity', mediaUrl: '', expiresAt: new Date(Date.parse(item.createdAt) + STORY_LIFETIME_MS).toISOString(), seen: false }]
     })
-    return NextResponse.json({ stories: [...stories, ...updates].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)) }, { headers })
+    return NextResponse.json({ stories: [...opportunityStories, ...stories, ...updates].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)) }, { headers })
   } catch (error) {
     console.error('[stories] list', error)
     return NextResponse.json({ error: 'Não foi possível carregar as atualizações.' }, { status: 503, headers })

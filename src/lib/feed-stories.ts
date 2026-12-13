@@ -1,6 +1,7 @@
 export const STORY_BUCKET = 'feed-stories'
 export const STORY_MAX_BYTES = 8 * 1024 * 1024
 export const STORY_LIFETIME_MS = 24 * 60 * 60 * 1000
+export const OPPORTUNITY_STORY_LIFETIME_MS = 7 * STORY_LIFETIME_MS
 export const STORY_TYPES: Record<string, { extension: string; kind: 'image' | 'video' }> = {
   'image/jpeg': { extension: 'jpg', kind: 'image' },
   'image/png': { extension: 'png', kind: 'image' },
@@ -28,4 +29,43 @@ export type FeedStory = {
   createdAt: string
   expiresAt: string
   seen: boolean
+}
+
+export type OpportunityStoryInput = {
+  id: string
+  clubId: string
+  authorName: string
+  avatarUrl: string | null
+  title: string
+  category?: string | null
+  city?: string | null
+  status: string
+  createdAt: string
+  institutionStatus?: string | null
+  isTrainer?: boolean
+}
+
+export function opportunityToStory(input: OpportunityStoryInput, now = Date.now()) {
+  const created = Date.parse(input.createdAt)
+  const expires = created + OPPORTUNITY_STORY_LIFETIME_MS
+  if (input.status !== 'open' || !Number.isFinite(created) || expires <= now) return null
+  if (input.institutionStatus && input.institutionStatus !== 'verified') return null
+  const details = [input.category, input.city].filter(Boolean).join(' · ')
+  return {
+    id: `opportunity-${input.id}`,
+    authorId: input.clubId,
+    authorName: input.authorName,
+    avatarUrl: input.avatarUrl,
+    isTrainer: input.isTrainer ?? false,
+    isInstitution: Boolean(input.institutionStatus),
+    mediaType: 'activity' as const,
+    mediaUrl: '',
+    caption: details ? `${input.title} · ${details}` : input.title,
+    href: `/vagas#vaga-${input.id}`,
+    badge: 'PENEIRA',
+    ctaLabel: 'Ver oportunidade',
+    createdAt: input.createdAt,
+    expiresAt: new Date(expires).toISOString(),
+    seen: false,
+  }
 }

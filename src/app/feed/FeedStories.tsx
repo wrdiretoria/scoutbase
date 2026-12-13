@@ -7,6 +7,8 @@ import styles from './FeedStories.module.css'
 type FeedStory = (MediaStory | (Omit<MediaStory, 'mediaType'> & { mediaType: 'activity'; href: string })) & {
   isTrainer?: boolean
   isInstitution?: boolean
+  badge?: string
+  ctaLabel?: string
 }
 type CurrentUser = { id: string; name: string; avatarUrl: string | null }
 export default function FeedStories({ user, compact = false }: { user: CurrentUser | null; compact?: boolean }) {
@@ -78,7 +80,7 @@ export default function FeedStories({ user, compact = false }: { user: CurrentUs
   const groups = useMemo(() => {
     const map = new Map<string, FeedStory[]>()
     for (const story of stories) map.set(story.authorId, [...(map.get(story.authorId) ?? []), story])
-    return [...map.values()].sort((a,b) => Number(a.every(s => s.seen)) - Number(b.every(s => s.seen)))
+    return [...map.values()].sort((a,b) => Number(b.some(s => s.badge && !s.seen)) - Number(a.some(s => s.badge && !s.seen)) || Number(a.every(s => s.seen)) - Number(b.every(s => s.seen)))
   }, [stories])
   const current = stories[index]
   const close = useCallback(() => { setMode(null); setReady(false); setError('') }, [])
@@ -174,14 +176,15 @@ export default function FeedStories({ user, compact = false }: { user: CurrentUs
       {groups.map(group => <button key={group[0].authorId} className={styles.story} disabled={busy}
         aria-label={`Ver atualizações de ${group[0].authorName}${group.every(s => s.seen) ? ', já vistas' : ', novas'}`}
         onClick={() => {
-          const item = group.find(s => !s.seen) ?? group[group.length - 1]
-          if (!user) window.location.assign(`/login?story=${encodeURIComponent(item.id)}`)
+          const item = group.find(s => s.badge && !s.seen) ?? group.find(s => !s.seen) ?? group[group.length - 1]
+          if (!user && item.mediaType !== 'activity') window.location.assign(`/login?story=${encodeURIComponent(item.id)}`)
           else void open(item.id)
         }}>
         <span className={`${styles.ring} ${group[0].isInstitution ? styles.institution : group[0].isTrainer ? styles.trainer : ''} ${group.every(s => s.seen) ? styles.seen : ''}`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {group[0].avatarUrl ? <img src={group[0].avatarUrl} alt="" /> : <span>{initials(group[0].authorName)}</span>}
-        </span><span className={styles.name}>{group[0].authorId === user?.id ? 'Você' : group[0].authorName.split(' ')[0]}</span>
+          {group.some(s => s.badge) && <span className={styles.badge}>{group.find(s => s.badge)?.badge}</span>}
+        </span><span className={styles.name}>{group[0].authorId === user?.id ? 'Você' : group.some(s => s.badge) ? group[0].authorName : group[0].authorName.split(' ')[0]}</span>
       </button>)}
       {!groups.length && <p className={styles.hint}>{loading ? 'Carregando atualizações…' : user ? 'Compartilhe seu futebol. As atualizações ficam disponíveis por 24 horas.' : 'As primeiras novidades da comunidade estão a caminho.'}</p>}
     </div>
@@ -206,7 +209,7 @@ export default function FeedStories({ user, compact = false }: { user: CurrentUs
             {stories.map((s,i) => <span key={s.id} className={i <= index ? styles.stepActive : ''} />)}
           </div>
           <header className={styles.viewerHeader}><strong>{current.authorName}</strong><small>{new Date(current.createdAt).toLocaleString('pt-BR', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' })}</small></header>
-          {current.mediaType === 'activity' ? <Link className={styles.primary} href={current.href}>{current.href === '/feed' ? 'Abrir Feed' : 'Ver perfil'}</Link> : current.mediaType === 'video' ?
+          {current.mediaType === 'activity' ? <Link className={styles.primary} href={current.href}>{current.ctaLabel ?? (current.href === '/feed' ? 'Abrir Feed' : 'Ver perfil')}</Link> : current.mediaType === 'video' ?
             <video key={current.id} src={current.mediaUrl} controls autoPlay playsInline onEnded={() => move(1)} onLoadedData={() => void markViewed(current)} onError={() => setError('Não foi possível abrir o vídeo. Feche e tente novamente.')} /> :
             /* eslint-disable-next-line @next/next/no-img-element */
             <img key={current.id} src={current.mediaUrl} alt={current.caption || `Atualização de ${current.authorName}`} onLoad={() => void markViewed(current)} onError={() => setError('Não foi possível abrir a foto. Feche e tente novamente.')} />}
