@@ -11,15 +11,17 @@ export async function POST(request: Request) {
   }
   try {
     const body = await request.json()
+    const admin = createAdminClient()
+    const existing = await admin.from('institutional_profiles')
+      .select('owner_id, responsavel_cpf_hash, responsavel_cpf_last4')
+      .eq('owner_id', user.id).maybeSingle()
+    if (existing.error) throw existing.error
     let institution
     try {
-      institution = readInstitution(body)
+      institution = readInstitution(body, existing.data ?? {})
     } catch (error) {
       return NextResponse.json({ error: error instanceof Error ? error.message : 'Confira os dados.' }, { status: 400 })
     }
-    const admin = createAdminClient()
-    const existing = await admin.from('institutional_profiles').select('owner_id').eq('owner_id', user.id).maybeSingle()
-    if (existing.error) throw existing.error
     if (!existing.data && body.acceptedTerms !== true) {
       return NextResponse.json({ error: 'É necessário aceitar os Termos de Uso.' }, { status: 400 })
     }
@@ -29,7 +31,7 @@ export async function POST(request: Request) {
     if (error) {
       console.error('[institution profile]', error.code)
       return NextResponse.json({
-        error: error.code === '23505' ? 'Este CNPJ já possui cadastro.' : 'Não foi possível salvar. Tente novamente.',
+        error: error.code === '23505' ? 'Este documento já possui cadastro.' : 'Não foi possível salvar. Tente novamente.',
       }, { status: error.code === '23505' ? 409 : 503 })
     }
     return NextResponse.json({ ok: true })

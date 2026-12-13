@@ -10,11 +10,11 @@ export default async function InstitutionProfilePage() {
   const client = await createServerClient()
   const { data: { user } } = await client.auth.getUser()
   if (!user) redirect('/login?area=clube')
-  const { data, error } = await client.from('institutional_profiles').select('*').eq('owner_id', user.id).maybeSingle()
+  const { data, error } = await client.from('institutional_profiles').select('owner_id, kind, nome, cnpj, responsavel_cpf_last4, cidade, responsavel_nome, responsavel_cargo, verification_status').eq('owner_id', user.id).maybeSingle()
   if (error) throw new Error('Não foi possível carregar o cadastro institucional.')
   if (!data) redirect('/clube/cadastro')
   const institution = data as Institution
-  const independent = institution.cnpj === null
+  const independent = institution.cnpj === null && !institution.responsavel_cpf_last4
   const verified = institution.verification_status === 'verified'
   return (
     <main className={styles.page} style={{ paddingBottom: 100 }}>
@@ -25,8 +25,8 @@ export default async function InstitutionProfilePage() {
         </header>
         <p>{institution.kind === 'clube' ? 'Clube' : independent ? 'Escolinha independente' : 'Escolinha'}</p>
         <h1>{institution.nome}</h1>
-        {!independent && <span className={styles.status}>{verified ? 'Instituição verificada' : 'Verificação pendente'}</span>}
-        <p>{independent ? 'Adicione um CNPJ para solicitar a verificação e poder publicar vagas após a aprovação.' : verified ? 'Cadastro institucional conferido.' : 'Seu CNPJ e o vínculo do responsável ainda precisam ser conferidos. Atualizar os dados reinicia essa conferência.'}</p>
+        <span className={styles.status}>{verified ? 'Instituição verificada' : 'Verificação pendente'}</span>
+        <p>{independent ? 'Adicione o CNPJ da escolinha ou o CPF do responsável para solicitar a verificação e poder publicar vagas após a aprovação.' : verified ? 'Cadastro institucional conferido.' : 'Seu documento e o vínculo do responsável ainda precisam ser conferidos. Atualizar os dados reinicia essa conferência.'}</p>
         <nav className={styles.actions} aria-label="Ações da instituição">
           <Link href={'/clube/' + user.id}>Ver perfil público</Link>
           <Link href="/ranking">Explorar atletas</Link>
