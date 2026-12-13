@@ -72,7 +72,7 @@ export default function PwaInstallBanner() {
       <div style={{ flex: '1 1 145px' }}>
         <strong style={{ display: 'block', fontSize: 14 }}>Instalar MeuCraque</strong>
         <p style={{ margin: 0, fontSize: 12, color: '#c4d0c9' }}>
-          {installPrompt ? 'Adicione o app à sua tela inicial.' : 'No Safari, toque em Compartilhar → Adicionar à Tela de Início.'}
+          {installPrompt ? 'Adicione o app à sua tela inicial.' : 'iPhone: abra no Safari, toque em Compartilhar e depois em Adicionar à Tela de Início.'}
         </p>
       </div>
       {installPrompt && (

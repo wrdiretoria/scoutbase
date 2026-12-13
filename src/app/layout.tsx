@@ -50,6 +50,9 @@ export const metadata: Metadata = {
     title: "Meu Craque",
     startupImage: "/icons/icon-512.png",
   },
+  other: {
+    "apple-mobile-web-app-capable": "yes",
+  },
   formatDetection: {
     telephone: false,
   },
