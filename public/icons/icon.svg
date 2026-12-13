@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="96" fill="#16a34a"/>
-  <circle cx="256" cy="200" r="90" fill="white" opacity="0.15"/>
-  <circle cx="256" cy="200" r="72" fill="none" stroke="white" stroke-width="8" opacity="0.5"/>
-  <text x="256" y="232" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="108" fill="white">M</text>
-  <text x="256" y="420" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="52" fill="white" opacity="0.9" letter-spacing="4">MEU CRAQUE</text>
+  <rect width="512" height="512" rx="96" fill="#07120c"/>
+  <circle cx="256" cy="200" r="96" fill="#0e1d15"/>
+  <circle cx="256" cy="200" r="88" fill="none" stroke="#35e07a" stroke-width="14"/>
+  <text x="256" y="238" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="116" fill="#f4fff6">M</text>
+  <text x="256" y="420" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="50" letter-spacing="3"><tspan fill="#f4fff6">MEU </tspan><tspan fill="#35e07a">CRAQUE</tspan></text>
 </svg>

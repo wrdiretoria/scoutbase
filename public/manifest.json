@@ -5,11 +5,14 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#0a1a0f",
-  "theme_color": "#00ff87",
+  "background_color": "#07120c",
+  "theme_color": "#07120c",
   "orientation": "portrait-primary",
   "lang": "pt-BR",
-  "categories": ["sports", "social"],
+  "categories": [
+    "sports",
+    "social"
+  ],
   "icons": [
     {
       "src": "/icons/icon-192.png",
