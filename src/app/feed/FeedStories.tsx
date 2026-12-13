@@ -54,7 +54,7 @@ export default function FeedStories({ user, compact = false }: { user: CurrentUs
       }
       return ordered
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Não foi possível carregar as atualizações.')
+      setError('Não foi possível carregar as atualizações agora. Tente novamente.')
       return null
     } finally { setLoading(false) }
   }, [user])
