@@ -1,6 +1,6 @@
 .page {
-  --mc-canvas:#070e16; --mc-surface:#0e1721; --mc-muted:#98a7b7; --mc-accent:#18ee87;
-  --green:#18ee87; --line:#22303d;
+  --mc-canvas:#070e16; --mc-surface:#0e1721; --mc-muted:#98a7b7; --mc-accent:#16a34a;
+  --green:#16a34a; --line:#22303d;
   min-height:100vh; color:#f4f7fb; background:radial-gradient(ellipse at 50% 0,#132332 0,#070e16 40%); padding-bottom:40px;
   font-family:var(--font-dm-sans),Arial,sans-serif;
 }
