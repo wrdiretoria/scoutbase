@@ -49,6 +49,7 @@ export default function ScoutProfilePage() {
       if (error) throw error
       const { data, error: profileError } = await client.from('profiles').update({ nome: clean.nome }).eq('id', user.id).select('id').maybeSingle()
       if (profileError || !data) { setMessage('Sua ficha foi salva, mas o nome no feed não foi atualizado. Tente salvar novamente.'); return }
+      await client.from('feed_posts').insert({ author_id: user.id, author_type: 'scout', type: 'update', body: 'Atualizou o perfil de scout.' })
       setMessage('Ficha salva com sucesso.')
       router.refresh()
     } catch { setMessage('Não foi possível salvar. Tente novamente.') }
