@@ -1,7 +1,8 @@
 /**
  * Gating helpers contra a tabela `entitlements` (plano 'pro' ativo por
- * entity_type) e o limite gratuito de buscas de scout/treinador
- * (`scout_search_log`, 5 buscas/mês no plano free).
+ * entity_type). Scout básico é gratuito: busca e favoritos não dependem
+ * de Pro. O Scout Pro é opcional e libera ferramentas avançadas/contato
+ * direto ampliado, respeitadas as regras de segurança de menores.
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
 
@@ -39,7 +40,7 @@ export async function canMessageUnlimited(admin: SupabaseClient, userId: string)
   return treinador || scout
 }
 
-/** Treinador/Scout Pro — busca ilimitada com filtros avançados. */
+/** Ferramentas avançadas de busca do Treinador/Scout Pro. A busca básica do scout é gratuita e ilimitada. */
 export async function canSearchUnlimited(admin: SupabaseClient, userId: string): Promise<boolean> {
   const [treinador, scout] = await Promise.all([
     temEntitlementAtivo(admin, userId, 'treinador'),

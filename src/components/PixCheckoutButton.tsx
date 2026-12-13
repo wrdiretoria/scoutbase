@@ -12,7 +12,7 @@ import { useRouter } from 'next/navigation'
 type PixData = { pixCode: string; qrCodeImage: string; valor: number }
 
 export default function PixCheckoutButton({ produto, label, corPrimaria }: {
-  produto: 'atleta_pro' | 'treinador_pro' | 'clube' | 'boost'
+  produto: 'atleta_pro' | 'treinador_pro' | 'scout_pro' | 'clube' | 'boost'
   label: string
   corPrimaria?: string
 }) {
