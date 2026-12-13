@@ -4,7 +4,7 @@ import PixCheckoutButton from '@/components/PixCheckoutButton'
 
 export const metadata: Metadata = {
   title: 'Planos | Meu Craque',
-  description: 'Perfil gratuito, avaliação avulsa por R$ 9,90 e os planos Pro — Atleta, Treinador e Clube institucional.',
+  description: 'Perfil gratuito, scout básico gratuito, avaliação avulsa por R$ 9,90 e planos Pro opcionais.',
 }
 
 const FEATURE = { display: 'flex', alignItems: 'flex-start', gap: '10px', padding: '10px 0', borderBottom: '1px solid rgba(255,255,255,0.05)' } as const
@@ -132,7 +132,7 @@ export default function PlanosPage() {
                 '✅  Foto + posição + cidade + estado',
                 '✅  Entrada no ranking nacional',
                 '✅  Contador de visitas no perfil',
-                '✅  Card compartilhável (foto + OVR)',
+                '✅  Card compartilhável sem expor o OVR',
                 '✅  Link de indicação para amigos',
                 '✅  Histórico de avaliações',
               ].map(f => (
@@ -197,6 +197,36 @@ export default function PlanosPage() {
             </Link>
           </div>
 
+        </div>
+
+        {/* ══ Scout: básico gratuito + Pro opcional ══ */}
+        <SectionLabel>Scout — básico gratuito</SectionLabel>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px', marginBottom: '48px' }}>
+          <PlanCard
+            eyebrow="Scout básico"
+            preco="Gratuito"
+            subtitulo="Para descobrir atletas sem pagar nada."
+            features={[
+              '✅  Busca de atletas sem limite mensal',
+              '✅  Filtros por posição, categoria e cidade',
+              '✅  Perfis públicos e vídeos dos atletas',
+              '✅  Favoritos para acompanhar talentos',
+            ]}
+            cta={<Link href="/scout/cadastro" style={{ display: 'block', padding: '14px', borderRadius: '12px', textAlign: 'center', background: 'rgba(34,197,94,0.1)', color: '#b3f737', border: '1px solid rgba(34,197,94,0.25)', fontWeight: 800, fontSize: '14px', textDecoration: 'none' }}>Criar conta de scout →</Link>}
+          />
+          <PlanCard
+            eyebrow="Scout Pro opcional"
+            preco="R$ 49,90"
+            periodo="/mês"
+            subtitulo="Ferramentas extras para quem observa muitos atletas. Não é necessário para buscar."
+            features={[
+              '✅  Tudo do Scout básico gratuito',
+              '✉️  Contato direto ampliado, dentro das regras de segurança',
+              '🔔  Ferramentas avançadas de acompanhamento',
+              '📋  Organização profissional da observação',
+            ]}
+            cta={<PixCheckoutButton produto="scout_pro" label="Assinar Scout Pro opcional" corPrimaria="#b3f737" />}
+          />
         </div>
 
         {/* ══ Planos Pro mensais ══ */}
@@ -299,7 +329,7 @@ export default function PlanosPage() {
             },
             {
               q: 'O scout precisa assinar um plano?',
-              a: 'Não. A conta de scout é gratuita.',
+              a: 'Não. O Scout básico é gratuito e sem limite mensal de buscas. O Scout Pro é opcional, só para ferramentas extras.',
             },
             {
               q: 'Quem pode assinar o plano institucional?',
@@ -307,7 +337,7 @@ export default function PlanosPage() {
             },
             {
               q: 'A busca para scouts é gratuita?',
-              a: 'Sim. Scouts podem buscar atletas e usar os filtros gratuitamente, sem limite mensal de buscas.',
+              a: 'Sim. A busca básica, os filtros e os favoritos são gratuitos, sem limite mensal.',
             },
             {
               q: 'O scout precisa pagar para ver os perfis?',
