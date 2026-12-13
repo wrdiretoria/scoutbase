@@ -78,7 +78,7 @@ export default async function VagasPage({ searchParams }: Props) {
     <main className="mc-screen" style={{ background: 'var(--mc-canvas)', minHeight: '100vh',  color: 'white', padding: '24px 20px 60px' }}>
       <div style={{ maxWidth: '560px', margin: '0 auto' }}>
 
-        {cabecalho}
+        {cabecalho}<CommunityTotal/>
         <h1 style={{ margin: '0 0 16px', fontSize: 26, fontWeight: 900 }}>Oportunidades</h1>
 
         <nav aria-label="Oportunidades" style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
