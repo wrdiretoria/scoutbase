@@ -8,6 +8,7 @@ import CommunityIcon, { type CommunityIconName } from './CommunityIcon'
 import OpportunitySpotlight from './OpportunitySpotlight'
 import DiscoveryShelves from './DiscoveryShelves'
 import OpportunityShelf from './OpportunityShelf'
+import SuggestionBox from './SuggestionBox'
 import styles from './LoggedHome.module.css'
 
 type Props = { user: { id: string; nome: string; avatarUrl: string | null }; role: string | undefined; city?: string }
@@ -57,7 +58,7 @@ export default function LoggedHome({ user, role, city }: Props) {
         <section className={styles.railCard}><span className={styles.eyebrow}>NOVAS POSSIBILIDADES</span><h2>O futebol se conecta aqui.</h2><p>Encontre pessoas, acompanhe o trabalho da comunidade e descubra seu próximo passo.</p><Link href="/vagas" className={styles.railCta}>Explorar oportunidades <CommunityIcon name="arrow" size={17}/></Link></section>
         <section className={styles.railCard}><div className={styles.sectionTitle}><h2>Quem está por aqui</h2><Link href="/ranking" aria-label="Explorar participantes"><CommunityIcon name="arrow" size={18}/></Link></div><QuickConnectButton/></section>
         {journey && <Link href={journey} className={styles.journey}><span className={styles.journeyIcon}><CommunityIcon name="trend" size={24}/></span><strong>{journeyLabel}</strong><p>Uma tarefa de cada vez.<br/>Veja seu próximo objetivo.</p><span>Continuar <CommunityIcon name="arrow" size={17}/></span></Link>}
-        <footer className={styles.footer}><Link href="/termos">Termos de uso</Link><span>© MeuCraque</span></footer>
+        <SuggestionBox/><footer className={styles.footer}><Link href="/termos">Termos de uso</Link><span>© MeuCraque</span></footer>
       </aside>
     </div>
     <nav className={styles.mobileDock} aria-label="Navegação principal">{items.map(item=><Link key={item.href} href={item.href} aria-current={item.href==='/'?'page':undefined}><CommunityIcon name={item.icon} size={24}/><span>{item.label}</span></Link>)}</nav>
