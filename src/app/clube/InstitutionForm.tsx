@@ -4,12 +4,15 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase'
 import { isValidCnpj } from '@/lib/cnpj'
+import { isValidCpf } from '@/lib/cpf'
 import type { Institution } from '@/lib/institution'
 import styles from './institution.module.css'
 
 export default function InstitutionForm({ initial, signedIn = false }: { initial?: Institution; signedIn?: boolean }) {
   const [kind, setKind] = useState(initial?.kind || 'clube')
   const [cnpj, setCnpj] = useState(initial?.cnpj || '')
+  const [documentType, setDocumentType] = useState<'cnpj' | 'cpf'>(initial?.responsavel_cpf_last4 ? 'cpf' : 'cnpj')
+  const [cpf, setCpf] = useState('')
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
@@ -19,8 +22,16 @@ export default function InstitutionForm({ initial, signedIn = false }: { initial
     if (busy) return
     setError('')
     setMessage('')
-    if ((kind === 'clube' || cnpj.trim()) && !isValidCnpj(cnpj)) {
+    if ((kind === 'clube' || documentType === 'cnpj') && !isValidCnpj(cnpj)) {
       setError('Confira o CNPJ informado.')
+      return
+    }
+    if (kind === 'escolinha' && documentType === 'cpf' && cpf.trim() && !isValidCpf(cpf)) {
+      setError('Confira o CPF do responsável.')
+      return
+    }
+    if (kind === 'escolinha' && documentType === 'cpf' && !cpf.trim() && !initial?.responsavel_cpf_last4) {
+      setError('Informe o CPF do responsável.')
       return
     }
     const form = new FormData(event.currentTarget)
@@ -30,7 +41,7 @@ export default function InstitutionForm({ initial, signedIn = false }: { initial
       const response = await fetch(signedIn ? '/api/clube/perfil' : '/api/cadastro/instituicao', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...body, kind, cnpj, acceptedTerms: form.has('terms') }),
+        body: JSON.stringify({ ...body, kind, cnpj: kind === 'escolinha' && documentType === 'cpf' ? '' : cnpj, responsavel_cpf: kind === 'escolinha' && documentType === 'cpf' ? cpf : '', acceptedTerms: form.has('terms') }),
       })
       const result = await response.json()
       if (!response.ok) throw new Error(result.error || 'Não foi possível salvar.')
@@ -70,9 +81,21 @@ export default function InstitutionForm({ initial, signedIn = false }: { initial
           </select>
           <label htmlFor="institution-name">Nome da instituição</label>
           <input id="institution-name" name="nome" required minLength={2} maxLength={160} defaultValue={initial?.nome} autoComplete="organization" />
-          <label htmlFor="institution-cnpj">CNPJ da instituição responsável{kind === 'escolinha' ? ' (opcional)' : ''}</label>
-          <input id="institution-cnpj" name="cnpj" required={kind === 'clube'} maxLength={18} value={cnpj} onChange={e => setCnpj(e.target.value.toUpperCase())} autoCapitalize="characters" spellCheck={false} aria-describedby="cnpj-help" />
-          <small id="cnpj-help">{kind === 'escolinha' ? 'Sem CNPJ, você pode criar o perfil da escolinha independente. O selo e a publicação de vagas exigem verificação.' : 'O selo depende da conferência do CNPJ e do vínculo do responsável.'}</small>
+          {kind === 'escolinha' && <>
+            <label htmlFor="institution-document-type">Documento da escolinha</label>
+            <select id="institution-document-type" value={documentType} onChange={e => setDocumentType(e.target.value as 'cnpj' | 'cpf')}>
+              <option value="cnpj">CNPJ da escolinha</option>
+              <option value="cpf">CPF do responsável</option>
+            </select>
+          </>}
+          {kind === 'clube' || documentType === 'cnpj' ? <>
+            <label htmlFor="institution-cnpj">CNPJ {kind === 'clube' ? 'do clube' : 'da escolinha'}</label>
+            <input id="institution-cnpj" name="cnpj" required maxLength={18} value={cnpj} onChange={e => setCnpj(e.target.value.toUpperCase())} autoCapitalize="characters" spellCheck={false} aria-describedby="document-help" />
+          </> : <>
+            <label htmlFor="institution-cpf">CPF do responsável</label>
+            <input id="institution-cpf" name="responsavel_cpf" required={!initial?.responsavel_cpf_last4} maxLength={14} value={cpf} onChange={e => setCpf(e.target.value)} inputMode="numeric" autoComplete="off" placeholder={initial?.responsavel_cpf_last4 ? `CPF terminado em ${initial.responsavel_cpf_last4} — deixe vazio para manter` : '000.000.000-00'} aria-describedby="document-help" />
+          </>}
+          <small id="document-help">{kind === 'escolinha' ? 'Escolinha pode se cadastrar com CNPJ ou com o CPF do responsável. O CPF completo não fica visível no perfil e o selo depende de conferência.' : 'Clube se cadastra com CNPJ. O selo depende da conferência do CNPJ e do vínculo do responsável.'}</small>
           <label htmlFor="institution-city">Cidade e estado</label>
           <input id="institution-city" name="cidade" required minLength={2} maxLength={160} defaultValue={initial?.cidade} placeholder="Rio de Janeiro, RJ" />
           <label htmlFor="institution-representative">Nome completo do responsável</label>
