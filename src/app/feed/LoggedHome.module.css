@@ -40,6 +40,7 @@
 .search button { border:0; border-radius:8px; color:#b8c7d6; background:#1d2c39; min-height:32px; padding:0 10px; font-size:12px; font-weight:700; cursor:pointer; }
 .headerActions { display:flex; align-items:center; gap:13px; }
 .headerActions > a { min-width:40px; min-height:44px; display:grid; place-items:center; text-decoration:none; }
+.headerActions > a.headerCta { min-width:auto; padding:0 16px; border-radius:999px; background:var(--green); color:#04160d; font-weight:800; font-size:13px; white-space:nowrap; }
 .headerActions summary { color:#eff5fc; }
 .mobileSearch { display:none!important; }
 .layout { display:grid; grid-template-columns:224px minmax(0,660px) 272px; align-items:start; gap:28px; max-width:1320px; margin:0 auto; padding:26px 24px; }
