@@ -36,7 +36,7 @@ export default function EscolhaPerfilPage() {
           ⚽ <span style={{ color: 'var(--mc-accent)' }}>MEUCRAQUE</span><span style={{ color: 'white' }}>.com</span>
         </Link>
         <p style={{ marginTop: '8px', fontSize: '14px', color: 'rgba(255,255,255,0.4)' }}>
-          Quem é você no jogo?
+          Quem é você no jogo? O perfil do atleta é grátis.
         </p>
       </div>
 
@@ -49,14 +49,31 @@ export default function EscolhaPerfilPage() {
           <div>
             <p style={{ margin: 0, fontSize: '18px', fontWeight: 800, color: 'white' }}>Sou atleta</p>
             <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'rgba(255,255,255,0.45)', lineHeight: 1.5 }}>
-              Quero criar meu perfil, entrar no ranking e ser descoberto por scouts.
+              Criar meu perfil grátis, entrar no ranking e ser descoberto por scouts.
             </p>
           </div>
           <div style={{
             marginTop: '4px', display: 'flex', alignItems: 'center', gap: '6px',
             fontSize: '13px', fontWeight: 700, color: '#b3f737',
           }}>
-            Criar meu perfil →
+            Criar perfil grátis →
+          </div>
+        </Link>
+
+        {/* Pai/responsável — sem conta própria */}
+        <Link href="/atleta/cadastro" className="perfil-card atleta">
+          <div style={{ fontSize: '32px' }}>👨‍👦</div>
+          <div>
+            <p style={{ margin: 0, fontSize: '18px', fontWeight: 800, color: 'white' }}>Sou pai ou responsável</p>
+            <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'rgba(255,255,255,0.45)', lineHeight: 1.5 }}>
+              Crie o perfil grátis do seu filho aqui. Você não precisa ter conta: o perfil é do atleta e seu contato entra só como segurança.
+            </p>
+          </div>
+          <div style={{
+            marginTop: '4px', display: 'flex', alignItems: 'center', gap: '6px',
+            fontSize: '13px', fontWeight: 700, color: '#b3f737',
+          }}>
+            Criar perfil do meu filho →
           </div>
         </Link>
 

@@ -131,6 +131,21 @@ export default function CadastroForm({ escolaId, escolaNome, refCode }: Props) {
 
   function handleNext(e: React.FormEvent) {
     e.preventDefault()
+    if (!nome || !posicao || !cidade || !dataNasc || !sexo) {
+      setError('Preencha nome, sexo, posição, cidade e data de nascimento do atleta.')
+      return
+    }
+    const erroNasc = erroIdadeCadastroAtleta(dataNasc)
+    if (erroNasc) {
+      setError(erroNasc)
+      return
+    }
+    setError(null)
+    setStep(2)
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault()
     if (!password || password.length < 6) {
       setError('A senha precisa ter pelo menos 6 caracteres.')
       return
@@ -143,12 +158,6 @@ export default function CadastroForm({ escolaId, escolaNome, refCode }: Props) {
       setError('Confirme o consentimento para continuar.')
       return
     }
-    setError(null)
-    setStep(2)
-  }
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault()
     if (!nome || !posicao || !cidade || !dataNasc || !sexo) {
       setError('Preencha todos os campos.')
       return
@@ -350,24 +359,24 @@ export default function CadastroForm({ escolaId, escolaNome, refCode }: Props) {
           </div>
 
           <p style={{ margin: '0 0 4px', fontSize: '11px', fontWeight: 700, letterSpacing: '0.12em', color: '#b3f737', textTransform: 'uppercase' }}>
-            {step === 1 ? 'Acesso · 1 de 2' : 'Identidade · 2 de 2'}
+            {step === 1 ? 'Perfil do atleta · 1 de 2' : 'Salvar perfil grátis · 2 de 2'}
           </p>
           <h1 style={{ margin: '0 0 6px', fontSize: '26px', fontWeight: 900, color: 'white', letterSpacing: '-0.02em' }}>
-            {step === 1 ? 'Crie seu acesso' : 'Monte seu perfil'}
+            {step === 1 ? 'Monte o perfil do atleta' : 'Salve o perfil — é grátis'}
           </h1>
           <p style={{ margin: 0, fontSize: '14px', color: 'rgba(255,255,255,0.4)' }}>
             {step === 1
-              ? 'Crie uma senha — seu ID é gerado automaticamente.'
-              : 'Essas informações constroem sua identidade no ranking.'}
+              ? 'Grátis. Pai ou responsável pode criar o perfil do filho sem ter conta própria.'
+              : 'Crie a senha do atleta para salvar. O contato do responsável é só segurança, não é uma conta.'}
           </p>
         </div>
 
-        {/* STEP 1 — Acesso */}
-        {step === 1 && (
-          <form onSubmit={handleNext} style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+        {/* STEP 2 — Acesso (salvar) */}
+        {step === 2 && (
+          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
 
             <div>
-              <label style={labelStyle}>Senha</label>
+              <label style={labelStyle}>Senha do atleta (mínimo 6 caracteres)</label>
               <input
                 type="password" required minLength={6} value={password} onChange={e => setPassword(e.target.value)}
                 placeholder="Mínimo 6 caracteres" style={inputStyle}
@@ -379,7 +388,7 @@ export default function CadastroForm({ escolaId, escolaNome, refCode }: Props) {
 
             <div>
               <label style={labelStyle}>
-                Email de recuperação <span style={{ color: '#ef4444' }}>*</span>
+                Email de recuperação (do atleta ou do responsável) <span style={{ color: '#ef4444' }}>*</span>
               </label>
               <input
                 type="email" required value={recoveryEmail} onChange={e => setRecoveryEmail(e.target.value)}
@@ -387,7 +396,7 @@ export default function CadastroForm({ escolaId, escolaNome, refCode }: Props) {
                 style={inputStyle}
               />
               <p style={{ margin: '6px 0 0', fontSize: '11px', color: 'rgba(255,255,255,0.25)', lineHeight: 1.5 }}>
-                Se esquecer o ID, use este email para recuperar. Um pai pode colocar o mesmo email em vários filhos.
+                É só um contato de segurança para recuperar o acesso do atleta. Não cria conta para o pai/responsável, que pode usar o mesmo email em vários filhos.
               </p>
             </div>
 
@@ -405,20 +414,45 @@ export default function CadastroForm({ escolaId, escolaNome, refCode }: Props) {
 
             {error && <p style={{ margin: 0, padding: '10px 14px', borderRadius: '10px', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.2)', fontSize: '13px', color: '#f87171' }}>{error}</p>}
 
-            <button type="submit" style={{
-              padding: '16px', borderRadius: '14px', border: 'none', cursor: 'pointer',
+            <button type="submit" disabled={loading} style={{
+              padding: '16px', borderRadius: '14px', border: 'none', cursor: loading ? 'not-allowed' : 'pointer', opacity: loading ? 0.6 : 1,
               background: '#b3f737', color: 'black', fontWeight: 800, fontSize: '16px', marginTop: '4px',
               minHeight: '56px', transition: 'transform .08s, opacity .1s',
               boxShadow: '0 0 28px rgba(34,197,94,0.2)',
             }}>
-              Continuar →
+              {loading ? 'Criando perfil…' : '🔥 Criar perfil grátis'}
+            </button>
+            <button type="button" onClick={() => { setStep(1); setError(null) }} style={{
+              padding: '10px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.1)',
+              background: 'transparent', color: 'rgba(255,255,255,0.4)', fontSize: '13px', cursor: 'pointer',
+            }}>
+              ← Voltar ao perfil
             </button>
           </form>
         )}
 
-        {/* STEP 2 — Identidade + Foto */}
-        {step === 2 && (
-          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+        {/* STEP 1 — Identidade + Foto */}
+        {step === 1 && (
+          <form onSubmit={handleNext} style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+
+            {/* Prévia do card (sem OVR) */}
+            <div aria-label="Prévia do card do atleta" style={{
+              borderRadius: '16px', padding: '16px',
+              background: 'linear-gradient(160deg, rgba(22,163,74,0.25), rgba(22,163,74,0.05))',
+              border: '1px solid rgba(22,163,74,0.45)',
+              display: 'flex', gap: '14px', alignItems: 'center',
+            }}>
+              {photoPreview ? (
+                <img src={photoPreview} alt="" style={{ width: '64px', height: '80px', objectFit: 'cover', borderRadius: '10px', display: 'block' }} />
+              ) : (
+                <div style={{ width: '64px', height: '80px', borderRadius: '10px', background: 'rgba(255,255,255,0.08)', display: 'grid', placeItems: 'center', fontSize: '26px' }}>⚽</div>
+              )}
+              <div>
+                <p style={{ margin: 0, fontSize: '11px', fontWeight: 800, letterSpacing: '0.1em', color: '#b3f737', textTransform: 'uppercase' }}>Card do atleta · grátis</p>
+                <p style={{ margin: '4px 0 0', fontSize: '18px', fontWeight: 900, color: 'white' }}>{nome || 'Nome do atleta'}</p>
+                <p style={{ margin: '2px 0 0', fontSize: '13px', color: 'rgba(255,255,255,0.6)' }}>{[posicao, cidade].filter(Boolean).join(' · ') || 'Posição · Cidade'}</p>
+              </div>
+            </div>
 
             {/* ── FOTO ── */}
             <div>
@@ -692,25 +726,19 @@ export default function CadastroForm({ escolaId, escolaNome, refCode }: Props) {
             )}
 
             <button
-              type="submit" disabled={loading}
+              type="submit"
               style={{
                 padding: '16px', borderRadius: '14px', border: 'none',
-                cursor: loading ? 'not-allowed' : 'pointer',
+                cursor: 'pointer',
                 background: '#b3f737', color: 'black', fontWeight: 800, fontSize: '16px',
-                opacity: loading ? 0.6 : 1, marginTop: '4px',
+                marginTop: '4px',
                 minHeight: '56px', transition: 'transform .08s, opacity .15s',
                 boxShadow: '0 0 28px rgba(34,197,94,0.2)',
               }}
             >
-              {loading ? 'Criando perfil…' : '🔥 Entrar no jogo'}
+              Continuar →
             </button>
 
-            <button type="button" onClick={() => { setStep(1); setError(null) }} style={{
-              padding: '10px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.1)',
-              background: 'transparent', color: 'rgba(255,255,255,0.4)', fontSize: '13px', cursor: 'pointer',
-            }}>
-              ← Voltar
-            </button>
           </form>
         )}
 
